@@ -1,55 +1,32 @@
 import json
 from datetime import datetime, timezone
+from urllib.request import Request, urlopen
 
-# 動作確認用のサンプルデータ
-# 実際のレース情報ではありません
-race = {
-    "stadium": "芦屋",
-    "race_number": 12,
-    "racers": [
-        {"boat": 1, "win_rate": 7.2},
-        {"boat": 2, "win_rate": 5.8},
-        {"boat": 3, "win_rate": 6.5},
-        {"boat": 4, "win_rate": 6.9},
-        {"boat": 5, "win_rate": 5.5},
-        {"boat": 6, "win_rate": 5.2},
-    ]
+url = "https://www.boatrace.jp/"
+
+result = {
+    "created_at": datetime.now(timezone.utc).isoformat(),
+    "status": "connection_test"
 }
 
-# 仮の評価方法
-# 勝率が高い順に並べるだけのテストです
-ranking = sorted(
-    race["racers"],
-    key=lambda x: x["win_rate"],
-    reverse=True
-)
+print("ボートレースデータ取得テスト")
 
-prediction = {
-    "stadium": race["stadium"],
-    "race_number": race["race_number"],
-    "prediction": [
-        racer["boat"] for racer in ranking[:3]
-    ],
-    "created_at": datetime.now(
-        timezone.utc
-    ).isoformat(),
-    "status": "test"
-}
+try:
+    request = Request(url)
 
-print("🚤 AIボートレース予想システム")
-print("※サンプルデータによる動作確認")
-print("予想:", prediction["prediction"])
+    with urlopen(request, timeout=30) as response:
+        data = response.read()
+        result["http_status"] = response.status
+        result["data_size"] = len(data)
 
-with open(
-    "prediction.json",
-    "w",
-    encoding="utf-8"
-) as f:
-    json.dump(
-        prediction,
-        f,
-        ensure_ascii=False,
-        indent=2
-    )
+    print("接続成功")
+    print("取得サイズ:", len(data))
 
-print("予想データを保存しました！")
+except Exception as e:
+    result["error"] = str(e)
+    print("接続失敗:", e)
+
+with open("prediction.json", "w", encoding="utf-8") as f:
+    json.dump(result, f, ensure_ascii=False, indent=2)
+
+print("テスト結果を保存しました")
