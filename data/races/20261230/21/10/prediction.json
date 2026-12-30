@@ -1,0 +1,853 @@
+{
+  "version": "V9.8.2",
+  "date": "20261230",
+  "stadium": "芦屋",
+  "stadium_code": "21",
+  "race_number": 10,
+  "status": "success",
+  "missing_fields": [],
+  "validation": {
+    "status": "PASS",
+    "racer_count": 6,
+    "boats": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "missing_count": 0,
+    "error_count": 0,
+    "missing_fields": [],
+    "errors": []
+  },
+  "racers": [
+    {
+      "boat": 1,
+      "racer_id": 5029,
+      "grade": "A1",
+      "name": "中亮太",
+      "branch": "福岡/熊本",
+      "age_weight": "29歳/52.0kg",
+      "flying": "F1",
+      "late": "L0",
+      "average_st": 0.14,
+      "national_win_rate": 6.5,
+      "national_2rate": 48.97,
+      "national_3rate": 66.9,
+      "local_win_rate": 6.9,
+      "local_2rate": 55.56,
+      "local_3rate": 72.22,
+      "motor_number": 44.0,
+      "motor_2rate": 33.33,
+      "motor_3rate": 43.21,
+      "boat_number": 160.0,
+      "boat_2rate": 27.92,
+      "boat_3rate": 45.45,
+      "beforeinfo": {
+        "weight": 52.0,
+        "adjustment_weight": 0.0,
+        "exhibition_time": 6.67,
+        "exhibition_st": -0.05,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.05",
+        "exhibition_course": 1,
+        "tilt": 0.0,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": 6,
+        "previous_course": 2,
+        "previous_st": 0.15,
+        "previous_st_status": "normal",
+        "previous_finish": "1"
+      }
+    },
+    {
+      "boat": 2,
+      "racer_id": 3742,
+      "grade": "B1",
+      "name": "宮地秀祈",
+      "branch": "福岡/福岡",
+      "age_weight": "52歳/52.0kg",
+      "flying": "F0",
+      "late": "L0",
+      "average_st": 0.18,
+      "national_win_rate": 5.3,
+      "national_2rate": 29.69,
+      "national_3rate": 53.13,
+      "local_win_rate": 4.6,
+      "local_2rate": 16.67,
+      "local_3rate": 40.0,
+      "motor_number": 5.0,
+      "motor_2rate": 34.01,
+      "motor_3rate": 52.38,
+      "boat_number": 166.0,
+      "boat_2rate": 41.57,
+      "boat_3rate": 56.02,
+      "beforeinfo": {
+        "weight": 52.0,
+        "adjustment_weight": 0.0,
+        "exhibition_time": 6.74,
+        "exhibition_st": -0.07,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.07",
+        "exhibition_course": 2,
+        "tilt": -0.5,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": 3,
+        "previous_course": 6,
+        "previous_st": 0.12,
+        "previous_st_status": "normal",
+        "previous_finish": "5"
+      }
+    },
+    {
+      "boat": 3,
+      "racer_id": 5219,
+      "grade": "B1",
+      "name": "森口和紀",
+      "branch": "福岡/福岡",
+      "age_weight": "26歳/52.1kg",
+      "flying": "F0",
+      "late": "L0",
+      "average_st": 0.2,
+      "national_win_rate": 5.61,
+      "national_2rate": 39.0,
+      "national_3rate": 53.0,
+      "local_win_rate": 4.55,
+      "local_2rate": 29.21,
+      "local_3rate": 40.45,
+      "motor_number": 36.0,
+      "motor_2rate": 34.44,
+      "motor_3rate": 53.33,
+      "boat_number": 112.0,
+      "boat_2rate": 37.36,
+      "boat_3rate": 48.85,
+      "beforeinfo": {
+        "weight": 52.1,
+        "adjustment_weight": 0.0,
+        "exhibition_time": 6.72,
+        "exhibition_st": -0.11,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.11",
+        "exhibition_course": 3,
+        "tilt": -0.5,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": 2,
+        "previous_course": 6,
+        "previous_st": 0.11,
+        "previous_st_status": "normal",
+        "previous_finish": "1"
+      }
+    },
+    {
+      "boat": 4,
+      "racer_id": 4513,
+      "grade": "A2",
+      "name": "河野真也",
+      "branch": "福岡/宮崎",
+      "age_weight": "37歳/52.0kg",
+      "flying": "F0",
+      "late": "L0",
+      "average_st": 0.2,
+      "national_win_rate": 6.08,
+      "national_2rate": 41.96,
+      "national_3rate": 63.64,
+      "local_win_rate": 5.96,
+      "local_2rate": 42.03,
+      "local_3rate": 63.77,
+      "motor_number": 18.0,
+      "motor_2rate": 24.85,
+      "motor_3rate": 40.0,
+      "boat_number": 130.0,
+      "boat_2rate": 27.66,
+      "boat_3rate": 44.68,
+      "beforeinfo": {
+        "weight": 52.0,
+        "adjustment_weight": 0.0,
+        "exhibition_time": 6.73,
+        "exhibition_st": -0.07,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.07",
+        "exhibition_course": 4,
+        "tilt": -0.5,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": 4,
+        "previous_course": 2,
+        "previous_st": 0.19,
+        "previous_st_status": "normal",
+        "previous_finish": "2"
+      }
+    },
+    {
+      "boat": 5,
+      "racer_id": 4789,
+      "grade": "A2",
+      "name": "古賀智之",
+      "branch": "福岡/福岡",
+      "age_weight": "37歳/52.4kg",
+      "flying": "F0",
+      "late": "L0",
+      "average_st": 0.16,
+      "national_win_rate": 5.08,
+      "national_2rate": 28.77,
+      "national_3rate": 49.32,
+      "local_win_rate": 4.24,
+      "local_2rate": 27.27,
+      "local_3rate": 33.33,
+      "motor_number": 17.0,
+      "motor_2rate": 36.84,
+      "motor_3rate": 54.97,
+      "boat_number": 163.0,
+      "boat_2rate": 32.08,
+      "boat_3rate": 54.72,
+      "beforeinfo": {
+        "weight": 52.4,
+        "adjustment_weight": 0.0,
+        "exhibition_time": 6.74,
+        "exhibition_st": -0.01,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.01",
+        "exhibition_course": 5,
+        "tilt": -0.5,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": 5,
+        "previous_course": 6,
+        "previous_st": 0.47,
+        "previous_st_status": "normal",
+        "previous_finish": "2"
+      }
+    },
+    {
+      "boat": 6,
+      "racer_id": 3876,
+      "grade": "A1",
+      "name": "中辻崇人",
+      "branch": "福岡/福岡",
+      "age_weight": "49歳/52.5kg",
+      "flying": "F0",
+      "late": "L0",
+      "average_st": 0.15,
+      "national_win_rate": 7.05,
+      "national_2rate": 55.12,
+      "national_3rate": 72.44,
+      "local_win_rate": 7.88,
+      "local_2rate": 68.83,
+      "local_3rate": 79.22,
+      "motor_number": 31.0,
+      "motor_2rate": 36.81,
+      "motor_3rate": 52.76,
+      "boat_number": 115.0,
+      "boat_2rate": 31.01,
+      "boat_3rate": 45.57,
+      "beforeinfo": {
+        "weight": 52.5,
+        "adjustment_weight": null,
+        "exhibition_time": 6.64,
+        "exhibition_st": -0.03,
+        "exhibition_st_status": "F",
+        "exhibition_st_raw": "F.03",
+        "exhibition_course": 6,
+        "tilt": 0.5,
+        "propeller_changed": null,
+        "parts_exchange": null,
+        "maintenance_raw": [],
+        "previous_race": null,
+        "previous_course": null,
+        "previous_st": null,
+        "previous_st_status": null,
+        "previous_finish": null
+      }
+    }
+  ],
+  "html_diagnostics": {
+    "status": "success",
+    "attribute_count": 533,
+    "matched_count": 28,
+    "attributes": [
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_title"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_body"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-direction"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-direction1"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-weather"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-weather1"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-wind"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-windDirection"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-wind3"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-waterTemperature"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-wave"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_corner"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_stand"
+        }
+      }
+    ],
+    "validation": {
+      "status": "PASS",
+      "missing_fields": [],
+      "weather_codes": {
+        "wind_direction_code": 3,
+        "water_direction_code": 1,
+        "weather_code": 1
+      }
+    }
+  },
+  "beforeinfo": {
+    "status": "success",
+    "structured": true,
+    "text_count": 283,
+    "weather": {
+      "weather": "晴",
+      "air_temperature": 9.5,
+      "water_temperature": 7.4,
+      "wind_speed": 3.0,
+      "wind_direction": null,
+      "wave_height": 3.0,
+      "observation_race": 9,
+      "wind_direction_code": 3,
+      "water_direction_code": 1,
+      "weather_code": 1
+    },
+    "validation": {
+      "status": "PASS",
+      "matched_racers": 6,
+      "start_order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missing_count": 0,
+      "error_count": 0,
+      "missing_fields": [],
+      "optional_missing_fields": [
+        {
+          "boat": 1,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 1,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 2,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 2,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 3,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 3,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 4,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 4,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 5,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 5,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 6,
+          "field": "adjustment_weight"
+        },
+        {
+          "boat": 6,
+          "field": "propeller_changed"
+        },
+        {
+          "boat": 6,
+          "field": "parts_exchange"
+        },
+        {
+          "boat": 6,
+          "field": "previous_race"
+        },
+        {
+          "boat": 6,
+          "field": "previous_course"
+        },
+        {
+          "boat": 6,
+          "field": "previous_st"
+        },
+        {
+          "boat": 6,
+          "field": "previous_st_status"
+        },
+        {
+          "boat": 6,
+          "field": "previous_finish"
+        },
+        {
+          "boat": null,
+          "field": "weather.wind_direction"
+        }
+      ],
+      "errors": []
+    },
+    "raw_text": [
+      "直前情報｜BOAT RACE オフィシャルウェブサイト",
+      "ネット投票会員登録",
+      "ログイン",
+      "知る楽しむ",
+      "レーサー検索",
+      "English",
+      "中文简体",
+      "中文繁體",
+      "한국어",
+      "メインメニュー",
+      "本日のレース",
+      "本日の払戻金一覧",
+      "レーサー検索",
+      "ライブ",
+      "リプレイ",
+      "メディア情報",
+      "レーススケジュール",
+      "月間スケジュール",
+      "SG・PG1",
+      "G1・G2",
+      "G3",
+      "ヴィーナスシリーズ",
+      "ルーキーシリーズ",
+      "マスターズリーグ",
+      "データファイル",
+      "レース場データ",
+      "SG・PG1・G1記録集",
+      "高配当ベスト10",
+      "優勝レーサー一覧",
+      "ダウンロード・他",
+      "レース場・",
+      "チケットショップ",
+      "ボートレース場",
+      "チケットショップ",
+      "テレボート",
+      "（ネット投票）",
+      "ネット投票会員登録",
+      "各種サービス",
+      "マイページ",
+      "投票結果",
+      "ログイン情報をお忘れの方",
+      "お客様情報の照会・変更",
+      "FAQ・お問い合わせ",
+      "会員限定キャンペーン",
+      "テレボートリンク",
+      "投票",
+      "HOME",
+      "メインメニュー",
+      "本日のレース",
+      "日刊スポーツ杯争奪福岡県内選手権大会",
+      "直前情報",
+      "日刊スポーツ杯争奪福岡県内選手権大会",
+      "ライブ&",
+      "リプレイ",
+      "レース場",
+      "データ",
+      "投票",
+      "12月29日",
+      "初日",
+      "12月30日",
+      "２日目",
+      "12月31日",
+      "３日目",
+      "1月1日",
+      "４日目",
+      "1月2日",
+      "５日目",
+      "1月3日",
+      "最終日",
+      "レース",
+      "1R",
+      "2R",
+      "3R",
+      "4R",
+      "5R",
+      "6R",
+      "7R",
+      "8R",
+      "9R",
+      "10R",
+      "11R",
+      "12R",
+      "締切予定時刻",
+      "08:51",
+      "09:17",
+      "09:43",
+      "10:09",
+      "10:38",
+      "11:07",
+      "11:36",
+      "12:09",
+      "12:42",
+      "13:18",
+      "13:50",
+      "14:28",
+      "予選　　　　　\n\t\t1800m",
+      "出走表",
+      "オッズ",
+      "直前情報",
+      "コンピューター",
+      "予想",
+      "マイ予想",
+      "結果",
+      "枠",
+      "写真",
+      "ボートレーサー",
+      "体重",
+      "展示",
+      "タイム",
+      "チルト",
+      "プロペラ",
+      "部品交換",
+      "前走成績",
+      "調整重量",
+      "1",
+      "中　　　亮太",
+      "52.0kg",
+      "6.67",
+      "0.0",
+      "R",
+      "6",
+      "進入",
+      "2",
+      "0.0",
+      "ST",
+      ".15",
+      "着順",
+      "１",
+      "2",
+      "宮地　　秀祈",
+      "52.0kg",
+      "6.74",
+      "-0.5",
+      "R",
+      "3",
+      "進入",
+      "6",
+      "0.0",
+      "ST",
+      ".12",
+      "着順",
+      "５",
+      "3",
+      "森口　　和紀",
+      "52.1kg",
+      "6.72",
+      "-0.5",
+      "R",
+      "2",
+      "進入",
+      "6",
+      "0.0",
+      "ST",
+      ".11",
+      "着順",
+      "１",
+      "4",
+      "河野　　真也",
+      "52.0kg",
+      "6.73",
+      "-0.5",
+      "R",
+      "4",
+      "進入",
+      "2",
+      "0.0",
+      "ST",
+      ".19",
+      "着順",
+      "２",
+      "5",
+      "古賀　　智之",
+      "52.4kg",
+      "6.74",
+      "-0.5",
+      "R",
+      "5",
+      "進入",
+      "6",
+      "0.0",
+      "ST",
+      ".47",
+      "着順",
+      "２",
+      "6",
+      "中辻　　崇人",
+      "52.5kg",
+      "6.64",
+      "0.5",
+      "R",
+      "進入",
+      "0.0",
+      "ST",
+      "着順",
+      "部品交換凡例",
+      "ピストン",
+      "ピストン",
+      "リング",
+      "ピストンリング",
+      "電気",
+      "電気一式",
+      "キャブ",
+      "キャブレター",
+      "シリンダ",
+      "シリンダ",
+      "シャフト",
+      "クランクシャフト",
+      "ギヤ",
+      "ギヤケース",
+      "キャリボ",
+      "キャリアボデー",
+      "プロペラの変更時はプロペラ項目に新と表示されます。",
+      "ボートレースガイドはこちら",
+      "スタート展示",
+      "コース",
+      "並び",
+      "ST",
+      "1",
+      "F.05",
+      "2",
+      "F.07",
+      "3",
+      "F.11",
+      "4",
+      "F.07",
+      "5",
+      "F.01",
+      "6",
+      "F.03",
+      "水面気象情報　9R時点",
+      "気温",
+      "9.5℃",
+      "晴",
+      "風速",
+      "3m",
+      "水温",
+      "7.4℃",
+      "波高",
+      "3cm",
+      "スタンド",
+      "スマートフォン版へ",
+      "PAGE TOP",
+      "■ボートレースを知る楽しむ",
+      "■レーススケジュール",
+      "本日のレース",
+      "本日の払戻金一覧",
+      "月間スケジュール",
+      "SG・PG1スケジュール",
+      "G1・G2スケジュール",
+      "G3スケジュール",
+      "ヴィーナスシリーズ",
+      "ルーキーシリーズ",
+      "マスターズリーグ",
+      "メディア情報",
+      "■データファイル",
+      "ボートレーサー検索",
+      "ボートレース場データ",
+      "SG・PG1・G1記録集",
+      "高配当ベスト10",
+      "優勝レーサー一覧",
+      "ダウンロード・他",
+      "■レース場・チケットショップ",
+      "ボートレース場",
+      "チケットショップ",
+      "■テレボート",
+      "ネット投票会員登録",
+      "各種サービス",
+      "マイページ",
+      "投票結果",
+      "ログイン情報をお忘れの方",
+      "お客様情報の照会・変更",
+      "FAQ・お問い合わせ",
+      "テレボート会員限定キャンペーン",
+      "テレボートリンク",
+      "本サイトについて",
+      "サイトポリシー",
+      "プライバシーポリシー",
+      "サイトマップ",
+      "ご意見・ご要望",
+      "ボートレース関係団体",
+      "メールマガジン購読",
+      "テレボートリンク",
+      "COPYRIGHT © BOAT RACE OFFICIAL WEB ALL\n\t\t\tRIGHTS RESERVED."
+    ]
+  }
+}
