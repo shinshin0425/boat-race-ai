@@ -1,6 +1,7 @@
 import os
 import json
 import re
+import math
 import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -8,7 +9,7 @@ from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
 
-VERSION = "V9.3"
+VERSION = "V9.4"
 
 
 class RaceParser(HTMLParser):
@@ -40,7 +41,13 @@ def clean(value):
 
 def number(value):
     try:
-        return float(clean(value))
+        result = float(clean(value))
+
+        if not math.isfinite(result):
+            return None
+
+        return result
+
     except (ValueError, TypeError):
         return None
 
@@ -105,9 +112,11 @@ request = Request(
 )
 
 with urlopen(request, timeout=30) as response:
+
     html = response.read().decode(
         "utf-8", errors="replace"
     )
+
     print("HTTP:", response.status)
 
 
@@ -147,32 +156,19 @@ for i in range(2, len(texts) - 18):
         registration
     )
 
-    print("級別診断:", grade)
-    print("登録番号診断:", repr(registration))
-    print("登録番号判定:", bool(match))
-
     if not match:
         continue
 
-
-    # V9.3 艇番判定修正
-
     boat_raw = clean(texts[boat_index])
-
-    print("艇番診断:", repr(boat_raw))
 
     try:
         boat = int(boat_raw)
 
     except (ValueError, TypeError):
-        print("除外理由: 艇番変換失敗")
         continue
 
     if not 1 <= boat <= 6:
-        print("除外理由: 艇番範囲外")
         continue
-
-    print("艇番判定成功:", boat)
 
 
     # 選手情報
@@ -220,36 +216,270 @@ for i in range(2, len(texts) - 18):
 racers.sort(key=lambda x: x["boat"])
 
 
-# 取得データ確認
-
-valid = (
-    [r["boat"] for r in racers]
-    == [1, 2, 3, 4, 5, 6]
-)
+# ==============================
+# V9.4 データ品質チェック
+# ==============================
 
 missing_fields = []
+validation_errors = []
+
+boats = [r["boat"] for r in racers]
+
+racer_ids = [
+    r["racer_id"] for r in racers
+]
+
+
+def add_error(boat, field, value, reason):
+
+    validation_errors.append({
+        "boat": boat,
+        "field": field,
+        "value": value,
+        "reason": reason
+    })
+
+
+# 選手数チェック
+
+if len(racers) != 6:
+
+    add_error(
+        None,
+        "racer_count",
+        len(racers),
+        "選手数が6人ではありません"
+    )
+
+
+# 艇番チェック
+
+if boats != [1, 2, 3, 4, 5, 6]:
+
+    add_error(
+        None,
+        "boats",
+        boats,
+        "艇番が正常ではありません"
+    )
+
+
+# 登録番号重複チェック
+
+if len(racer_ids) != len(set(racer_ids)):
+
+    add_error(
+        None,
+        "racer_id",
+        racer_ids,
+        "登録番号が重複しています"
+    )
+
+
+# 数値範囲設定
+
+numeric_ranges = {
+
+    "average_st": (0, 1),
+
+    "national_win_rate": (0, 10),
+    "local_win_rate": (0, 10),
+
+    "national_2rate": (0, 100),
+    "national_3rate": (0, 100),
+
+    "local_2rate": (0, 100),
+    "local_3rate": (0, 100),
+
+    "motor_2rate": (0, 100),
+    "motor_3rate": (0, 100),
+
+    "boat_2rate": (0, 100),
+    "boat_3rate": (0, 100)
+}
+
+
+# 連対率整合性チェック対象
+
+rate_pairs = [
+
+    ("national_2rate", "national_3rate"),
+
+    ("local_2rate", "local_3rate"),
+
+    ("motor_2rate", "motor_3rate"),
+
+    ("boat_2rate", "boat_3rate")
+]
+
+
+# 各選手のデータチェック
 
 for racer in racers:
+
+    boat = racer["boat"]
+
+
+    # 欠損チェック
+
     for key, value in racer.items():
+
         if value is None or value == "":
+
             missing_fields.append({
-                "boat": racer["boat"],
+                "boat": boat,
                 "field": key
             })
 
-valid = valid and not missing_fields
+
+    # 級別チェック
+
+    if racer["grade"] not in [
+        "A1", "A2", "B1", "B2"
+    ]:
+
+        add_error(
+            boat,
+            "grade",
+            racer["grade"],
+            "級別が不正です"
+        )
+
+
+    # F・Lチェック
+
+    for field, pattern in [
+        ("flying", r"F[0-9]+"),
+        ("late", r"L[0-9]+")
+    ]:
+
+        if not re.fullmatch(
+            pattern, racer[field]
+        ):
+
+            add_error(
+                boat,
+                field,
+                racer[field],
+                "表記形式が不正です"
+            )
+
+
+    # 数値範囲チェック
+
+    for field, limits in numeric_ranges.items():
+
+        value = racer.get(field)
+
+        if value is None:
+            continue
+
+        minimum, maximum = limits
+
+        if not minimum <= value <= maximum:
+
+            add_error(
+                boat,
+                field,
+                value,
+                "数値が設定範囲外です"
+            )
+
+
+    # モーター・ボート番号チェック
+
+    for field in [
+        "motor_number",
+        "boat_number"
+    ]:
+
+        value = racer.get(field)
+
+        if value is None:
+            continue
+
+        if value <= 0 or not value.is_integer():
+
+            add_error(
+                boat,
+                field,
+                value,
+                "正の整数ではありません"
+            )
+
+
+    # 2連率・3連率整合性チェック
+
+    for rate2, rate3 in rate_pairs:
+
+        value2 = racer.get(rate2)
+        value3 = racer.get(rate3)
+
+        if value2 is None or value3 is None:
+            continue
+
+        if value2 > value3:
+
+            add_error(
+                boat,
+                rate2,
+                value2,
+                f"{rate3}を超えています"
+            )
+
+
+# 最終検証結果
+
+valid = (
+
+    len(racers) == 6
+
+    and boats == [1, 2, 3, 4, 5, 6]
+
+    and not missing_fields
+
+    and not validation_errors
+)
+
+
+validation = {
+
+    "status": "PASS" if valid else "FAIL",
+
+    "racer_count": len(racers),
+
+    "boats": boats,
+
+    "missing_count": len(missing_fields),
+
+    "error_count": len(validation_errors),
+
+    "missing_fields": missing_fields,
+
+    "errors": validation_errors
+}
 
 
 # JSONデータ作成
 
 result = {
+
     "version": VERSION,
+
     "date": today,
+
     "stadium": stadium_name,
+
     "stadium_code": stadium,
+
     "race_number": race_no,
+
     "status": "success" if valid else "incomplete",
+
     "missing_fields": missing_fields,
+
+    "validation": validation,
+
     "racers": racers
 }
 
@@ -266,11 +496,12 @@ with open(
         result,
         f,
         ensure_ascii=False,
-        indent=2
+        indent=2,
+        allow_nan=False
     )
 
 
-# 結果表示
+# 取得結果表示
 
 print("===== 取得結果 =====")
 
@@ -282,9 +513,32 @@ for racer in racers:
         indent=2
     ))
 
+
+# 品質チェック結果表示
+
+print("===== データ品質チェック =====")
+
 print("取得選手数:", len(racers))
-print("取得艇番:", [r["boat"] for r in racers])
+
+print("取得艇番:", boats)
+
+print(
+    "登録番号重複:",
+    "なし"
+    if len(racer_ids) == len(set(racer_ids))
+    else "あり"
+)
+
+print("欠損項目数:", len(missing_fields))
+
+print("異常値・整合性エラー数:", len(validation_errors))
+
 print("欠損項目:", missing_fields)
+
+print("異常データ:", validation_errors)
+
+print("検証結果:", validation["status"])
+
 print("JSON保存完了")
 
 
@@ -293,11 +547,15 @@ print("JSON保存完了")
 if valid:
 
     print("6艇分の構造化成功")
+
+    print("データ品質チェック成功")
+
     print(f"===== {VERSION} 正常終了 =====")
 
 else:
 
-    print("構造化未完了")
+    print("データ品質チェック失敗")
+
     print("===== 原因調査用データ =====")
 
     for i, text in enumerate(texts):
@@ -311,10 +569,16 @@ else:
             end = min(len(texts), i + 21)
 
             for j in range(start, end):
+
                 print(j, repr(texts[j]))
 
     raise RuntimeError(
+
         f"取得データ不正: "
+
         f"選手数={len(racers)}, "
-        f"欠損項目={len(missing_fields)}"
+
+        f"欠損項目={len(missing_fields)}, "
+
+        f"異常値={len(validation_errors)}"
     )
