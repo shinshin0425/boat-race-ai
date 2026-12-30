@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 
 
 class RaceParser(HTMLParser):
+
     def __init__(self):
         super().__init__()
         self.text = []
@@ -27,6 +28,13 @@ class RaceParser(HTMLParser):
                 self.text.append(text)
 
 
+def number(value):
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return None
+
+
 today = datetime.now(
     ZoneInfo("Asia/Tokyo")
 ).strftime("%Y%m%d")
@@ -36,7 +44,7 @@ url = (
     f"?rno=1&jcd=21&hd={today}"
 )
 
-print("出走表データ抽出テスト")
+print("選手データ構造化テスト")
 print("対象日:", today)
 print("対象会場: 芦屋")
 print("対象レース: 1R")
@@ -51,39 +59,72 @@ with urlopen(request, timeout=30) as response:
 parser = RaceParser()
 parser.feed(html)
 
-print("ページ取得成功")
-print("取得テキスト数:", len(parser.text))
+texts = parser.text
+racers = []
 
-tables = re.findall(
-    r"<tbody\b[^>]*>.*?</tbody>",
-    html,
-    flags=re.DOTALL | re.IGNORECASE
-)
+for i in range(1, len(texts) - 20):
 
-print("表データ数:", len(tables))
+    if not re.fullmatch(r"\d{4}", texts[i]):
+        continue
 
-table_data = []
+    if texts[i - 1] not in [
+        "1", "2", "3", "4", "5", "6"
+    ]:
+        continue
 
-for i, table in enumerate(tables):
-    p = RaceParser()
-    p.feed(table)
+    if texts[i + 1].strip() != "/":
+        continue
 
-    print("表番号:", i + 1)
-    print(p.text[:30])
+    if texts[i + 2] not in [
+        "A1", "A2", "B1", "B2"
+    ]:
+        continue
 
-    table_data.append({
-        "table_number": i + 1,
-        "text": p.text
-    })
+    racer = {
+        "boat": int(texts[i - 1]),
+        "racer_id": int(texts[i]),
+        "grade": texts[i + 2],
+        "name": " ".join(texts[i + 3].split()),
+        "branch": texts[i + 4],
+        "age_weight": texts[i + 5],
+        "flying": texts[i + 6],
+        "late": texts[i + 7],
+        "average_st": number(texts[i + 8]),
+        "national_win_rate": number(texts[i + 9]),
+        "national_2rate": number(texts[i + 10]),
+        "national_3rate": number(texts[i + 11]),
+        "local_win_rate": number(texts[i + 12]),
+        "local_2rate": number(texts[i + 13]),
+        "local_3rate": number(texts[i + 14]),
+        "motor_number": number(texts[i + 15]),
+        "motor_2rate": number(texts[i + 16]),
+        "motor_3rate": number(texts[i + 17]),
+        "boat_number": number(texts[i + 18]),
+        "boat_2rate": number(texts[i + 19]),
+        "boat_3rate": number(texts[i + 20])
+    }
+
+    racers.append(racer)
+
+racers.sort(key=lambda x: x["boat"])
+
+print("取得選手数:", len(racers))
+
+for racer in racers:
+    print(json.dumps(
+        racer,
+        ensure_ascii=False,
+        indent=2
+    ))
+
+valid = [r["boat"] for r in racers] == list(range(1, 7))
 
 result = {
     "date": today,
     "stadium": "芦屋",
     "race_number": 1,
-    "status": "table_extraction_test",
-    "table_count": len(tables),
-    "tables": table_data,
-    "text": parser.text
+    "status": "success" if valid else "incomplete",
+    "racers": racers
 }
 
 with open(
@@ -99,3 +140,6 @@ with open(
     )
 
 print("データ保存完了")
+
+if not valid:
+    raise RuntimeError("6艇分の取得を確認できません")
