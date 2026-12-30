@@ -7,11 +7,9 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-VERSION = "V9.9.1"
+VERSION = "V9.9.4"
 
-# ==============================
-# 一括取得設定
-# ==============================
+RACE_DIR = Path("data/races")
 
 today = os.getenv("RACE_DATE") or datetime.now(
     ZoneInfo("Asia/Tokyo")
@@ -24,6 +22,8 @@ end_race = int(os.getenv("END_RACE") or "12")
 
 wait_seconds = 5
 
+force = os.getenv("FORCE_UPDATE", "false").lower() == "true"
+
 datetime.strptime(today, "%Y%m%d")
 
 if not 1 <= int(stadium) <= 24:
@@ -34,17 +34,50 @@ if not 1 <= start_race <= end_race <= 12:
 
 saved = []
 skipped = []
+existing = []
 failed = []
 
-print(f"===== {VERSION} 一括取得開始 =====")
-print("対象日:", today)
-print("開催場:", stadium)
-print("開始レース:", start_race)
-print("終了レース:", end_race)
+FILES = [
+    "prediction.json",
+    "result.json",
+    "beforeinfo_debug.json",
+    "raceresult_debug.json",
+    "archive_summary.json"
+]
 
-# ==============================
-# 共通処理
-# ==============================
+
+def load_json(path):
+
+    with Path(path).open(
+        encoding="utf-8"
+    ) as f:
+
+        return json.load(f)
+
+
+def save_json(path, data):
+
+    path = Path(path)
+
+    temporary = path.with_suffix(
+        path.suffix + ".tmp"
+    )
+
+    with temporary.open(
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        json.dump(
+            data,
+            f,
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False
+        )
+
+    temporary.replace(path)
+
 
 def run_script(filename, env):
 
@@ -57,154 +90,294 @@ def run_script(filename, env):
     return completed.returncode == 0
 
 
-def load_json(path):
+def quality_pass(data):
 
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return (
+        isinstance(data, dict)
+        and data.get("status") == "success"
+        and data.get(
+            "validation", {}
+        ).get("status") == "PASS"
+    )
 
 
-# ==============================
-# 一括取得開始
-# ==============================
+def identity_pass(data, race_no):
 
-for race_no in range(start_race, end_race + 1):
+    return (
+        str(data.get("date")) == today
+        and str(
+            data.get("stadium_code")
+        ).zfill(2) == stadium
+        and str(
+            data.get("race_number")
+        ) == str(race_no)
+    )
 
-    race_id = f"{today}_{stadium}_{race_no:02d}"
 
-    print(f"\n===== {race_no}R 処理開始 =====")
+def already_saved(race_no):
 
-    env = os.environ.copy()
-
-    env["RACE_DATE"] = today
-    env["STADIUM"] = stadium
-    env["RACE_NUMBER"] = str(race_no)
-    env["RACE_NO"] = str(race_no)
+    folder = RACE_DIR / today / stadium / f"{race_no:02d}"
 
     try:
 
-        # 古い取得ファイルの混入防止
+        manifest = load_json(
+            folder / "manifest.json"
+        )
 
-        for filename in [
-            "prediction.json",
-            "result.json",
-            "beforeinfo_debug.json",
-            "raceresult_debug.json"
-        ]:
+        prediction = load_json(
+            folder / "prediction.json"
+        )
 
-            Path(filename).unlink(missing_ok=True)
+        result = load_json(
+            folder / "result.json"
+        )
 
-        # レース情報取得
+        return (
+            manifest.get("quality") == "PASS"
+            and identity_pass(prediction, race_no)
+            and identity_pass(result, race_no)
+            and quality_pass(prediction)
+            and quality_pass(result)
+            and quality_pass(
+                prediction.get("beforeinfo", {})
+            )
+        )
 
-        if not run_script("main.py", env):
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        AttributeError
+    ):
 
-            raise RuntimeError("main.py 実行失敗")
+        return False
 
-        prediction = load_json("prediction.json")
-        result = load_json("result.json")
 
-        # 対象レース照合
+def main():
 
-        for data in [prediction, result]:
+    print(f"===== {VERSION} 一括取得開始 =====")
+    print("対象日:", today)
+    print("開催場:", stadium)
+    print("開始レース:", start_race)
+    print("終了レース:", end_race)
+    print("強制更新:", force)
 
-            if (
-                data.get("date") != today
-                or data.get("stadium_code") != stadium
-                or data.get("race_number") != race_no
-            ):
+    for race_no in range(
+        start_race,
+        end_race + 1
+    ):
 
-                raise RuntimeError("レース情報不一致")
+        race_id = f"{today}_{stadium}_{race_no:02d}"
 
-        # 品質チェック
+        print(f"\n===== {race_no}R 処理開始 =====")
 
-        if (
-            prediction.get("status") != "success"
-            or result.get("status") != "success"
-            or result.get("validation", {}).get("status")
-            != "PASS"
-        ):
+        if not force and already_saved(race_no):
 
-            skipped.append({
-                "race_id": race_id,
-                "reason": "データ未確定または品質不足"
-            })
+            existing.append(race_id)
 
-            print("保存対象外:", race_id)
+            print("保存済み:", race_id)
 
             continue
 
-        # データ蓄積
+        env = os.environ.copy()
 
-        if not run_script("archive.py", env):
+        env["RACE_DATE"] = today
+        env["STADIUM"] = stadium
+        env["RACE_NUMBER"] = str(race_no)
+        env["RACE_NO"] = str(race_no)
 
-            raise RuntimeError("archive.py 実行失敗")
+        try:
 
-        saved.append(race_id)
+            for filename in FILES:
 
-        print("蓄積処理成功:", race_id)
+                Path(filename).unlink(
+                    missing_ok=True
+                )
+
+            if not run_script("main.py", env):
+
+                raise RuntimeError(
+                    "main.py 実行失敗"
+                )
+
+            prediction = load_json(
+                "prediction.json"
+            )
+
+            result = load_json(
+                "result.json"
+            )
+
+            if not identity_pass(
+                prediction, race_no
+            ):
+
+                raise RuntimeError(
+                    "出走表レース情報不一致"
+                )
+
+            if not identity_pass(
+                result, race_no
+            ):
+
+                raise RuntimeError(
+                    "結果レース情報不一致"
+                )
+
+            if not (
+                quality_pass(prediction)
+                and quality_pass(result)
+                and quality_pass(
+                    prediction.get("beforeinfo", {})
+                )
+            ):
+
+                skipped.append({
+                    "race_id": race_id,
+                    "reason": "品質不足または未確定"
+                })
+
+                print("保存対象外:", race_id)
+
+                continue
+
+            if not run_script("archive.py", env):
+
+                raise RuntimeError(
+                    "archive.py 実行失敗"
+                )
+
+            archive_summary = load_json(
+                "archive_summary.json"
+            )
+
+            archive = archive_summary.get(
+                "archive", {}
+            )
+
+            if (
+                archive.get("race_id") != race_id
+                or archive.get("quality") != "PASS"
+                or archive.get("status")
+                not in ("saved", "duplicate")
+            ):
+
+                raise RuntimeError(
+                    "蓄積品質チェック未通過"
+                )
+
+            if not already_saved(race_no):
+
+                raise RuntimeError(
+                    "保存ファイル確認失敗"
+                )
+
+            saved.append(race_id)
+
+            print("蓄積成功:", race_id)
+
+        except Exception as e:
+
+            failed.append({
+                "race_id": race_id,
+                "error": str(e)
+            })
+
+            print("処理失敗:", race_id)
+            print("原因:", str(e))
+
+        finally:
+
+            if race_no < end_race:
+
+                print(
+                    "通信待機:",
+                    wait_seconds,
+                    "秒"
+                )
+
+                time.sleep(wait_seconds)
+
+    # 最終品質検証
+
+    validation_status = "FAIL"
+    validation_error = None
+
+    Path("validation_report.json").unlink(
+        missing_ok=True
+    )
+
+    try:
+
+        validation_ok = run_script(
+            "validate.py",
+            os.environ.copy()
+        )
+
+        report = load_json(
+            "validation_report.json"
+        )
+
+        validation_status = report.get(
+            "status", "FAIL"
+        )
+
+        if not validation_ok:
+
+            validation_status = "FAIL"
 
     except Exception as e:
 
-        failed.append({
-            "race_id": race_id,
-            "error": str(e)
-        })
+        validation_error = str(e)
 
-        print("処理失敗:", race_id)
-        print("原因:", str(e))
+    summary = {
+        "version": VERSION,
+        "date": today,
+        "stadium_code": stadium,
+        "start_race": start_race,
+        "end_race": end_race,
+        "total": end_race - start_race + 1,
+        "processed_count": len(saved),
+        "existing_count": len(existing),
+        "skipped_count": len(skipped),
+        "failed_count": len(failed),
+        "processed": saved,
+        "existing": existing,
+        "skipped": skipped,
+        "failed": failed,
+        "validation_status": validation_status,
+        "validation_error": validation_error
+    }
 
-    finally:
-
-        if race_no < end_race:
-
-            print("通信待機:", wait_seconds, "秒")
-
-            time.sleep(wait_seconds)
-
-
-# ==============================
-# 最終結果
-# ==============================
-
-summary = {
-    "version": VERSION,
-    "date": today,
-    "stadium_code": stadium,
-    "start_race": start_race,
-    "end_race": end_race,
-    "total": end_race - start_race + 1,
-    "processed_count": len(saved),
-    "skipped_count": len(skipped),
-    "failed_count": len(failed),
-    "processed": saved,
-    "skipped": skipped,
-    "failed": failed
-}
-
-with open(
-    "batch_summary.json",
-    "w",
-    encoding="utf-8"
-) as f:
-
-    json.dump(
-        summary,
-        f,
-        ensure_ascii=False,
-        indent=2
+    save_json(
+        "batch_summary.json",
+        summary
     )
 
-print("\n===== 一括取得結果 =====")
+    print("\n===== 一括取得結果 =====")
 
-print(json.dumps(
-    summary,
-    ensure_ascii=False,
-    indent=2
-))
+    print(json.dumps(
+        summary,
+        ensure_ascii=False,
+        indent=2
+    ))
 
-print("処理成功:", len(saved))
-print("保存対象外:", len(skipped))
-print("処理失敗:", len(failed))
+    print("新規処理成功:", len(saved))
+    print("保存済み:", len(existing))
+    print("保存対象外:", len(skipped))
+    print("処理失敗:", len(failed))
+    print("最終品質判定:", validation_status)
 
-print("batch_summary.json 保存完了")
+    print("batch_summary.json 保存完了")
 
-print(f"===== {VERSION} 処理終了 =====")
+    print(f"===== {VERSION} 処理終了 =====")
+
+    if failed or validation_status != "PASS":
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+
+    raise SystemExit(main())
