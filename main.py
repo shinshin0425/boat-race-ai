@@ -2,7 +2,7 @@ import os
 import json
 import re
 from datetime import datetime
-from zoneinfo import ZoneInf
+from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
@@ -18,7 +18,7 @@ class RaceParser(HTMLParser):
         if tag in ("script", "style"):
             self.skip = True
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag, attrs=None):
         if tag in ("script", "style"):
             self.skip = False
 
