@@ -1423,3 +1423,91 @@ else:
         print(index, repr(value))
 
     print(f"===== {VERSION} 不完全終了 =====")
+# ==============================
+# V9.7 HTML属性追加診断
+# ==============================
+
+class AttributeParser(HTMLParser):
+
+    def __init__(self):
+        super().__init__()
+        self.attributes = []
+
+    def handle_starttag(self, tag, attrs):
+
+        if attrs:
+
+            self.attributes.append({
+                "tag": tag,
+                "attrs": dict(attrs)
+            })
+
+
+print("\n===== V9.7 HTML属性診断開始 =====")
+
+try:
+
+    request = Request(
+        before_url,
+        headers={"User-Agent": "Mozilla/5.0"}
+    )
+
+    with urlopen(request, timeout=30) as response:
+
+        html = response.read().decode(
+            "utf-8",
+            errors="replace"
+        )
+
+    parser = AttributeParser()
+
+    parser.feed(html)
+    parser.close()
+
+    keywords = [
+        "wind",
+        "weather",
+        "direction",
+        "propeller",
+        "parts",
+        "風向",
+        "部品",
+        "プロペラ"
+    ]
+
+    matched_attributes = []
+
+    for item in parser.attributes:
+
+        values = " ".join(
+            str(v)
+            for v in item["attrs"].values()
+        ).lower()
+
+        if any(word in values for word in keywords):
+
+            matched_attributes.append(item)
+
+            print(json.dumps(
+                item,
+                ensure_ascii=False
+            ))
+
+    result["html_diagnostics"] = {
+        "status": "success",
+        "attribute_count": len(parser.attributes),
+        "matched_count": len(matched_attributes),
+        "attributes": matched_attributes
+    }
+
+    save_json("prediction.json", result)
+
+    print("HTML属性総数:", len(parser.attributes))
+    print("該当属性数:", len(matched_attributes))
+    print("HTML属性診断データ保存完了")
+
+except Exception as e:
+
+    print("HTML属性診断失敗:", str(e))
+
+print("===== V9.7 HTML属性診断終了 =====")
