@@ -1,0 +1,26 @@
+name: Boat Race AI Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-prediction:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run prediction
+        run: python main.py
+
+      - name: Save prediction result
+        uses: actions/upload-artifact@v4
+        with:
+          name: boat-race-prediction
+          path: prediction.json
