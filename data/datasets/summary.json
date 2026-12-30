@@ -1,0 +1,7 @@
+{
+  "version": "V9.9",
+  "race_count": 1,
+  "racer_count": 6,
+  "dataset": "data/datasets/racers.jsonl",
+  "dataset_fingerprint": "d047537b63638911c400d46c6ea289e7948ae3ad0a07441fd70764d919e02a9d"
+}
