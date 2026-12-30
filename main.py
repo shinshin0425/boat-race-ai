@@ -1,13 +1,14 @@
 import os
 import json
 import re
+import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
 
-VERSION = "V9.2"
+VERSION = "V9.3"
 
 
 class RaceParser(HTMLParser):
@@ -28,20 +29,20 @@ class RaceParser(HTMLParser):
     def handle_data(self, data):
         if not self.skip:
             text = data.strip()
-
             if text:
                 self.text.append(text)
 
 
+def clean(value):
+    value = unicodedata.normalize("NFKC", str(value))
+    return re.sub(r"\s+", "", value)
+
+
 def number(value):
     try:
-        return float(value)
+        return float(clean(value))
     except (ValueError, TypeError):
         return None
-
-
-def clean(value):
-    return re.sub(r"\s+", "", value)
 
 
 # 開催日・開催場・レース番号
@@ -81,8 +82,7 @@ if not 1 <= int(stadium) <= 24:
 if not 1 <= race_no <= 12:
     raise ValueError("レース番号が不正です")
 
-stadium = stadium.zfill(2)
-
+stadium = f"{int(stadium):02d}"
 stadium_name = stadium_names[int(stadium) - 1]
 
 
@@ -105,12 +105,9 @@ request = Request(
 )
 
 with urlopen(request, timeout=30) as response:
-
     html = response.read().decode(
-        "utf-8",
-        errors="replace"
+        "utf-8", errors="replace"
     )
-
     print("HTTP:", response.status)
 
 
@@ -118,6 +115,7 @@ with urlopen(request, timeout=30) as response:
 
 parser = RaceParser()
 parser.feed(html)
+parser.close()
 
 texts = parser.text
 
@@ -141,7 +139,6 @@ for i in range(2, len(texts) - 18):
     boat_index = i - 2
 
     if registration == "/" and i >= 3:
-
         registration = clean(texts[i - 2])
         boat_index = i - 3
 
@@ -155,38 +152,55 @@ for i in range(2, len(texts) - 18):
     print("登録番号判定:", bool(match))
 
     if not match:
-
-        print("除外理由: 登録番号不一致")
         continue
 
-    boat = clean(texts[boat_index])
 
-    print("艇番診断:", repr(boat))
+    # V9.3 艇番判定修正
 
-    if boat not in ["1", "2", "3", "4", "5", "6"]:
+    boat_raw = clean(texts[boat_index])
 
-        print("除外理由: 艇番不一致")
+    print("艇番診断:", repr(boat_raw))
+
+    try:
+        boat = int(boat_raw)
+
+    except (ValueError, TypeError):
+        print("除外理由: 艇番変換失敗")
         continue
+
+    if not 1 <= boat <= 6:
+        print("除外理由: 艇番範囲外")
+        continue
+
+    print("艇番判定成功:", boat)
+
+
+    # 選手情報
 
     racer = {
-        "boat": int(boat),
+        "boat": boat,
         "racer_id": int(match.group(1)),
         "grade": grade,
-        "name": " ".join(texts[i + 1].split()),
-        "branch": texts[i + 2],
-        "age_weight": texts[i + 3],
-        "flying": texts[i + 4],
-        "late": texts[i + 5],
+        "name": clean(texts[i + 1]),
+        "branch": clean(texts[i + 2]),
+        "age_weight": clean(texts[i + 3]),
+        "flying": clean(texts[i + 4]),
+        "late": clean(texts[i + 5]),
+
         "average_st": number(texts[i + 6]),
+
         "national_win_rate": number(texts[i + 7]),
         "national_2rate": number(texts[i + 8]),
         "national_3rate": number(texts[i + 9]),
+
         "local_win_rate": number(texts[i + 10]),
         "local_2rate": number(texts[i + 11]),
         "local_3rate": number(texts[i + 12]),
+
         "motor_number": number(texts[i + 13]),
         "motor_2rate": number(texts[i + 14]),
         "motor_3rate": number(texts[i + 15]),
+
         "boat_number": number(texts[i + 16]),
         "boat_2rate": number(texts[i + 17]),
         "boat_3rate": number(texts[i + 18])
@@ -205,10 +219,25 @@ for i in range(2, len(texts) - 18):
 
 racers.sort(key=lambda x: x["boat"])
 
+
+# 取得データ確認
+
 valid = (
     [r["boat"] for r in racers]
     == [1, 2, 3, 4, 5, 6]
 )
+
+missing_fields = []
+
+for racer in racers:
+    for key, value in racer.items():
+        if value is None or value == "":
+            missing_fields.append({
+                "boat": racer["boat"],
+                "field": key
+            })
+
+valid = valid and not missing_fields
 
 
 # JSONデータ作成
@@ -220,6 +249,7 @@ result = {
     "stadium_code": stadium,
     "race_number": race_no,
     "status": "success" if valid else "incomplete",
+    "missing_fields": missing_fields,
     "racers": racers
 }
 
@@ -246,19 +276,19 @@ print("===== 取得結果 =====")
 
 for racer in racers:
 
-    print(
-        json.dumps(
-            racer,
-            ensure_ascii=False,
-            indent=2
-        )
-    )
+    print(json.dumps(
+        racer,
+        ensure_ascii=False,
+        indent=2
+    ))
 
 print("取得選手数:", len(racers))
+print("取得艇番:", [r["boat"] for r in racers])
+print("欠損項目:", missing_fields)
 print("JSON保存完了")
 
 
-# 最終チェック
+# 最終判定
 
 if valid:
 
@@ -272,15 +302,19 @@ else:
 
     for i, text in enumerate(texts):
 
-        if re.search(r"[0-9]{4}", text):
+        if re.fullmatch(
+            r"[0-9]{4}/?",
+            clean(text)
+        ):
 
             start = max(0, i - 2)
-            end = min(len(texts), i + 4)
+            end = min(len(texts), i + 21)
 
             for j in range(start, end):
-
                 print(j, repr(texts[j]))
 
     raise RuntimeError(
-        f"取得選手数が不正です: {len(racers)}"
+        f"取得データ不正: "
+        f"選手数={len(racers)}, "
+        f"欠損項目={len(missing_fields)}"
     )
