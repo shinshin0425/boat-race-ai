@@ -8,59 +8,70 @@ class RaceParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.text = []
-        self.links = []
-
-    def handle_data(self, data):
-        text = data.strip()
-        if text:
-            self.text.append(text)
+        self.skip = False
 
     def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            href = dict(attrs).get("href")
-            if href:
-                self.links.append(href)
+        if tag in ("script", "style"):
+            self.skip = True
 
-today = datetime.now(ZoneInfo("Asia/Tokyo"))
-date = today.strftime("%Y%m%d")
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.skip = False
+
+    def handle_data(self, data):
+        if not self.skip:
+            text = data.strip()
+            if text:
+                self.text.append(text)
+
+today = datetime.now(
+    ZoneInfo("Asia/Tokyo")
+).strftime("%Y%m%d")
 
 url = (
     "https://www.boatrace.jp/owpc/pc/race/racelist"
-    "?rno=1&jcd=21&hd=" + date
+    f"?rno=1&jcd=21&hd={today}"
 )
 
-print("出走表取得テスト")
-print("対象日:", date)
+print("出走表データ抽出テスト")
+print("対象日:", today)
 print("対象会場: 芦屋")
 print("対象レース: 1R")
 
 request = Request(url)
 
 with urlopen(request, timeout=30) as response:
-    data = response.read()
-    encoding = response.headers.get_content_charset() or "utf-8"
-    html = data.decode(encoding, errors="replace")
+    html = response.read().decode(
+        "utf-8", errors="replace"
+    )
 
 parser = RaceParser()
 parser.feed(html)
 
-result = {
-    "date": date,
-    "stadium": "芦屋",
-    "race_number": 1,
-    "data_size": len(data),
-    "text": parser.text,
-    "links": parser.links
-}
-
 print("ページ取得成功")
-print("データ容量:", len(data))
-print("取得内容:")
+print("取得テキスト数:", len(parser.text))
 
-for text in parser.text[:300]:
+for text in parser.text:
     print(text)
 
-with open("prediction.json", "w", encoding="utf-8") as f:
-    json.dump(result, f, ensure_ascii=False, indent=2)
+result = {
+    "date": today,
+    "stadium": "芦屋",
+    "race_number": 1,
+    "status": "extraction_test",
+    "text": parser.text
+}
+
+with open(
+    "prediction.json",
+    "w",
+    encoding="utf-8"
+) as f:
+    json.dump(
+        result,
+        f,
+        ensure_ascii=False,
+        indent=2
+    )
 
 print("データ保存完了")
