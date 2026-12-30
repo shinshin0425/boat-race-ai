@@ -1707,3 +1707,118 @@ else:
         print(index, repr(value))
 
     print(f"===== {VERSION} 不完全終了 =====")
+# ==============================
+# V9.8.1 レース結果取得診断
+# ==============================
+
+print("\n===== V9.8.1 結果取得診断開始 =====")
+
+result_url = f"{base_url}/raceresult{query}"
+
+print("結果ページURL:", result_url)
+
+try:
+
+    result_texts, result_attributes = fetch_text(
+        result_url
+    )
+
+    print("結果テキスト数:", len(result_texts))
+
+    print("HTML属性数:", len(result_attributes))
+
+    print("===== 結果ページテキスト =====")
+
+    for index, value in enumerate(result_texts):
+
+        print(index, repr(value))
+
+    keywords = [
+        "result",
+        "start",
+        "time",
+        "course",
+        "着順",
+        "決まり手",
+        "進入"
+    ]
+
+    matched = []
+
+    for item in result_attributes:
+
+        values = " ".join(
+            str(v)
+            for v in item["attrs"].values()
+        ).lower()
+
+        if any(
+            word in values
+            for word in keywords
+        ):
+
+            matched.append(item)
+
+    result_diagnostics = {
+
+        "version": "V9.8.1",
+
+        "date": today,
+
+        "stadium": stadium_name,
+
+        "stadium_code": stadium,
+
+        "race_number": race_no,
+
+        "status": "fetched",
+
+        "text_count": len(result_texts),
+
+        "attribute_count": len(result_attributes),
+
+        "matched_count": len(matched),
+
+        "raw_text": result_texts,
+
+        "attributes": matched
+    }
+
+    save_json(
+        "raceresult_debug.json",
+        result_diagnostics
+    )
+
+    result["race_result_diagnostics"] = (
+        result_diagnostics
+    )
+
+    save_json("prediction.json", result)
+
+    print("===== 結果HTML属性診断 =====")
+
+    for item in matched:
+
+        print(json.dumps(
+            item,
+            ensure_ascii=False
+        ))
+
+    print("結果診断データ保存完了")
+
+    print("===== V9.8.1 診断成功 =====")
+
+except Exception as e:
+
+    print("結果取得エラー:", str(e))
+
+    result["race_result_diagnostics"] = {
+
+        "status": "error",
+
+        "error": str(e)
+    }
+
+    save_json("prediction.json", result)
+
+    print("===== V9.8.1 診断失敗 =====")
