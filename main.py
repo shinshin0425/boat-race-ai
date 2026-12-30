@@ -1,7 +1,6 @@
 import os
 import json
 import re
-import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
@@ -25,12 +24,7 @@ class RaceParser(HTMLParser):
 
     def handle_data(self, data):
         if not self.skip:
-            text = unicodedata.normalize(
-                "NFKC", data
-            )
-
-            text = " ".join(text.split())
-
+            text = data.strip()
             if text:
                 self.text.append(text)
 
@@ -49,7 +43,12 @@ today = os.getenv("RACE_DATE") or datetime.now(
 ).strftime("%Y%m%d")
 
 stadium = os.getenv("STADIUM") or "21"
-race_no = int(os.getenv("RACE_NO") or "1")
+
+race_no = int(
+    os.getenv("RACE_NUMBER")
+    or os.getenv("RACE_NO")
+    or "1"
+)
 
 stadium_names = [
     "桐生", "戸田", "江戸川", "平和島",
@@ -82,7 +81,7 @@ url = (
     f"?rno={race_no}&jcd={stadium}&hd={today}"
 )
 
-print("===== データ取得 V8 =====")
+print("===== データ取得 V9 =====")
 print("対象日:", today)
 print("会場:", stadium_name)
 print("レース:", f"{race_no}R")
@@ -187,7 +186,7 @@ valid = (
 # JSONデータ作成
 
 result = {
-    "version": "V8",
+    "version": "V9",
     "date": today,
     "stadium": stadium_name,
     "stadium_code": stadium,
@@ -228,7 +227,7 @@ print("JSON保存完了")
 
 if valid:
     print("6艇分の構造化成功")
-    print("===== V8 正常終了 =====")
+    print("===== V9 正常終了 =====")
 
 else:
     print("構造化未完了")
