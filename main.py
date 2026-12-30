@@ -81,7 +81,7 @@ url = (
     f"?rno={race_no}&jcd={stadium}&hd={today}"
 )
 
-print("===== データ取得 V9 =====")
+print("===== データ取得 V9.1 =====")
 print("対象日:", today)
 print("会場:", stadium_name)
 print("レース:", f"{race_no}R")
@@ -108,10 +108,21 @@ texts = parser.text
 
 print("取得テキスト数:", len(texts))
 
-racers = []
+
+# 詳細診断
+
+print("===== 詳細診断 =====")
+
+for idx, value in enumerate(texts):
+    if 130 <= idx <= 180:
+        print(idx, repr(value))
+
+print("===== 詳細診断終了 =====")
 
 
 # 選手データ構造化
+
+racers = []
 
 for i in range(2, len(texts) - 18):
 
@@ -186,7 +197,7 @@ valid = (
 # JSONデータ作成
 
 result = {
-    "version": "V9",
+    "version": "V9.1",
     "date": today,
     "stadium": stadium_name,
     "stadium_code": stadium,
@@ -227,7 +238,7 @@ print("JSON保存完了")
 
 if valid:
     print("6艇分の構造化成功")
-    print("===== V9 正常終了 =====")
+    print("===== V9.1 正常終了 =====")
 
 else:
     print("構造化未完了")
