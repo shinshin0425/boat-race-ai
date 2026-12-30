@@ -59,7 +59,19 @@ with urlopen(request, timeout=30) as response:
 parser = RaceParser()
 parser.feed(html)
 
-texts = parser.text
+texts = []
+
+for text in parser.text:
+    text = " ".join(text.split())
+
+    match = re.fullmatch(r"(\d{4})\s*/", text)
+
+    if match:
+        texts.append(match.group(1))
+        texts.append("/")
+    else:
+        texts.append(text)
+
 racers = []
 
 for i in range(1, len(texts) - 20):
@@ -67,24 +79,24 @@ for i in range(1, len(texts) - 20):
     if not re.fullmatch(r"\d{4}", texts[i]):
         continue
 
-    if texts[i - 1] not in [
+    if texts[i - 1] not in (
         "1", "2", "3", "4", "5", "6"
-    ]:
+    ):
         continue
 
-    if texts[i + 1].strip() != "/":
+    if texts[i + 1] != "/":
         continue
 
-    if texts[i + 2] not in [
+    if texts[i + 2] not in (
         "A1", "A2", "B1", "B2"
-    ]:
+    ):
         continue
 
     racer = {
         "boat": int(texts[i - 1]),
         "racer_id": int(texts[i]),
         "grade": texts[i + 2],
-        "name": " ".join(texts[i + 3].split()),
+        "name": texts[i + 3],
         "branch": texts[i + 4],
         "age_weight": texts[i + 5],
         "flying": texts[i + 6],
@@ -142,4 +154,11 @@ with open(
 print("データ保存完了")
 
 if not valid:
+    print("抽出確認用データ:")
+
+    for i, text in enumerate(texts):
+        print(i, repr(text))
+
     raise RuntimeError("6艇分の取得を確認できません")
+
+print("6艇分の構造化成功")
