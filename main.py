@@ -1,8 +1,10 @@
 import json
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
+
 
 class RaceParser(HTMLParser):
     def __init__(self):
@@ -23,6 +25,7 @@ class RaceParser(HTMLParser):
             text = data.strip()
             if text:
                 self.text.append(text)
+
 
 today = datetime.now(
     ZoneInfo("Asia/Tokyo")
@@ -51,14 +54,35 @@ parser.feed(html)
 print("ページ取得成功")
 print("取得テキスト数:", len(parser.text))
 
-for text in parser.text:
-    print(text)
+tables = re.findall(
+    r"<tbody\b[^>]*>.*?</tbody>",
+    html,
+    flags=re.DOTALL | re.IGNORECASE
+)
+
+print("表データ数:", len(tables))
+
+table_data = []
+
+for i, table in enumerate(tables):
+    p = RaceParser()
+    p.feed(table)
+
+    print("表番号:", i + 1)
+    print(p.text[:30])
+
+    table_data.append({
+        "table_number": i + 1,
+        "text": p.text
+    })
 
 result = {
     "date": today,
     "stadium": "芦屋",
     "race_number": 1,
-    "status": "extraction_test",
+    "status": "table_extraction_test",
+    "table_count": len(tables),
+    "tables": table_data,
     "text": parser.text
 }
 
