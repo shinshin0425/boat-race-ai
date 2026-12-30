@@ -1,3 +1,4 @@
+import os
 import json
 import re
 import unicodedata
@@ -41,19 +42,51 @@ def number(value):
         return None
 
 
-today = datetime.now(
+# 開催日・開催場・レース番号
+
+today = os.getenv("RACE_DATE") or datetime.now(
     ZoneInfo("Asia/Tokyo")
 ).strftime("%Y%m%d")
 
+stadium = os.getenv("STADIUM") or "21"
+race_no = int(os.getenv("RACE_NO") or "1")
+
+stadium_names = [
+    "桐生", "戸田", "江戸川", "平和島",
+    "多摩川", "浜名湖", "蒲郡", "常滑",
+    "津", "三国", "びわこ", "住之江",
+    "尼崎", "鳴門", "丸亀", "児島",
+    "宮島", "徳山", "下関", "若松",
+    "芦屋", "福岡", "唐津", "大村"
+]
+
+if not re.fullmatch(r"[0-9]{8}", today):
+    raise ValueError("開催日の形式が不正です")
+
+datetime.strptime(today, "%Y%m%d")
+
+if not 1 <= int(stadium) <= 24:
+    raise ValueError("開催場番号が不正です")
+
+if not 1 <= race_no <= 12:
+    raise ValueError("レース番号が不正です")
+
+stadium = stadium.zfill(2)
+stadium_name = stadium_names[int(stadium) - 1]
+
+
+# 公式サイトからデータ取得
+
 url = (
     "https://www.boatrace.jp/owpc/pc/race/racelist"
-    f"?rno=1&jcd=21&hd={today}"
+    f"?rno={race_no}&jcd={stadium}&hd={today}"
 )
 
-print("===== データ取得 V7 =====")
+print("===== データ取得 V8 =====")
 print("対象日:", today)
-print("会場: 芦屋")
-print("レース: 1R")
+print("会場:", stadium_name)
+print("レース:", f"{race_no}R")
+print("取得URL:", url)
 
 request = Request(
     url,
@@ -66,6 +99,9 @@ with urlopen(request, timeout=30) as response:
     )
     print("HTTP:", response.status)
 
+
+# HTML解析
+
 parser = RaceParser()
 parser.feed(html)
 
@@ -75,6 +111,9 @@ print("取得テキスト数:", len(texts))
 
 racers = []
 
+
+# 選手データ構造化
+
 for i in range(2, len(texts) - 18):
 
     grade = texts[i]
@@ -82,12 +121,7 @@ for i in range(2, len(texts) - 18):
     if grade not in ["A1", "A2", "B1", "B2"]:
         continue
 
-    print("級別発見:", i, grade)
-    print("前方データ:", repr(texts[i-2:i]))
-    print("後方データ:", repr(texts[i+1:i+7]))
-
     registration = texts[i - 1]
-
     boat_index = i - 2
 
     if registration == "/" and i >= 3:
@@ -100,13 +134,11 @@ for i in range(2, len(texts) - 18):
     )
 
     if not match:
-        print("登録番号の認識失敗")
         continue
 
     boat = texts[boat_index]
 
     if boat not in ["1", "2", "3", "4", "5", "6"]:
-        print("艇番の認識失敗:", repr(boat))
         continue
 
     racer = {
@@ -141,6 +173,9 @@ for i in range(2, len(texts) - 18):
         racer["name"]
     )
 
+
+# 艇番順に並べ替え
+
 racers.sort(key=lambda x: x["boat"])
 
 valid = (
@@ -148,14 +183,21 @@ valid = (
     == [1, 2, 3, 4, 5, 6]
 )
 
+
+# JSONデータ作成
+
 result = {
-    "version": "V7",
+    "version": "V8",
     "date": today,
-    "stadium": "芦屋",
-    "race_number": 1,
+    "stadium": stadium_name,
+    "stadium_code": stadium,
+    "race_number": race_no,
     "status": "success" if valid else "incomplete",
     "racers": racers
 }
+
+
+# JSON保存
 
 with open(
     "prediction.json",
@@ -168,6 +210,9 @@ with open(
         ensure_ascii=False,
         indent=2
     )
+
+
+# 結果表示
 
 print("===== 取得結果 =====")
 
@@ -183,6 +228,8 @@ print("JSON保存完了")
 
 if valid:
     print("6艇分の構造化成功")
+    print("===== V8 正常終了 =====")
+
 else:
     print("構造化未完了")
     print("===== 原因調査用データ =====")
