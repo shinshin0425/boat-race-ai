@@ -2,7 +2,7 @@ import os
 import json
 import re
 from datetime import datetime
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInf
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
