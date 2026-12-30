@@ -23,7 +23,7 @@ class RaceParser(HTMLParser):
 
     def handle_data(self, data):
         if not self.skip:
-            text = data.strip()
+            text = " ".join(data.split())
             if text:
                 self.text.append(text)
 
@@ -44,7 +44,7 @@ url = (
     f"?rno=1&jcd=21&hd={today}"
 )
 
-print("選手データ構造化テスト")
+print("===== データ取得テスト V4 =====")
 print("対象日:", today)
 print("対象会場: 芦屋")
 print("対象レース: 1R")
@@ -62,13 +62,11 @@ parser.feed(html)
 texts = []
 
 for text in parser.text:
-    text = " ".join(text.split())
 
-    match = re.fullmatch(r"(\d{4})\s*/", text)
+    match = re.fullmatch(r"([0-9]{4})\s*/", text)
 
     if match:
-        texts.append(match.group(1))
-        texts.append("/")
+        texts.extend([match.group(1), "/"])
     else:
         texts.append(text)
 
@@ -76,68 +74,53 @@ print("取得テキスト数:", len(texts))
 
 racers = []
 
-print("===== 診断開始 =====")
-
 for i in range(1, len(texts) - 20):
 
-    if texts[i] == "3514":
-        print("登録番号:", repr(texts[i]))
-        print("艇番:", repr(texts[i - 1]))
-        print("区切り:", repr(texts[i + 1]))
-        print("級別:", repr(texts[i + 2]))
-        print(
-            "正規表現:",
-            bool(re.fullmatch(r"\d{4}", texts[i]))
-        )
+    boat = texts[i - 1]
+    racer_id = texts[i]
+    separator = texts[i + 1]
+    grade = texts[i + 2]
 
-print("===== 診断終了 =====")
-
-for i in range(1, len(texts) - 20):
-
-    if not re.fullmatch(r"\d{4}", texts[i]):
-        continue
-
-    if texts[i - 1] not in (
-        "1", "2", "3", "4", "5", "6"
+    if (
+        len(racer_id) == 4
+        and racer_id.isascii()
+        and racer_id.isdigit()
+        and boat in ["1", "2", "3", "4", "5", "6"]
+        and separator == "/"
+        and grade in ["A1", "A2", "B1", "B2"]
     ):
-        continue
 
-    if texts[i + 1] != "/":
-        continue
+        print("選手発見:", boat, racer_id, grade)
 
-    if texts[i + 2] not in (
-        "A1", "A2", "B1", "B2"
-    ):
-        continue
+        racer = {
+            "boat": int(boat),
+            "racer_id": int(racer_id),
+            "grade": grade,
+            "name": texts[i + 3],
+            "branch": texts[i + 4],
+            "age_weight": texts[i + 5],
+            "flying": texts[i + 6],
+            "late": texts[i + 7],
+            "average_st": number(texts[i + 8]),
+            "national_win_rate": number(texts[i + 9]),
+            "national_2rate": number(texts[i + 10]),
+            "national_3rate": number(texts[i + 11]),
+            "local_win_rate": number(texts[i + 12]),
+            "local_2rate": number(texts[i + 13]),
+            "local_3rate": number(texts[i + 14]),
+            "motor_number": number(texts[i + 15]),
+            "motor_2rate": number(texts[i + 16]),
+            "motor_3rate": number(texts[i + 17]),
+            "boat_number": number(texts[i + 18]),
+            "boat_2rate": number(texts[i + 19]),
+            "boat_3rate": number(texts[i + 20])
+        }
 
-    racer = {
-        "boat": int(texts[i - 1]),
-        "racer_id": int(texts[i]),
-        "grade": texts[i + 2],
-        "name": texts[i + 3],
-        "branch": texts[i + 4],
-        "age_weight": texts[i + 5],
-        "flying": texts[i + 6],
-        "late": texts[i + 7],
-        "average_st": number(texts[i + 8]),
-        "national_win_rate": number(texts[i + 9]),
-        "national_2rate": number(texts[i + 10]),
-        "national_3rate": number(texts[i + 11]),
-        "local_win_rate": number(texts[i + 12]),
-        "local_2rate": number(texts[i + 13]),
-        "local_3rate": number(texts[i + 14]),
-        "motor_number": number(texts[i + 15]),
-        "motor_2rate": number(texts[i + 16]),
-        "motor_3rate": number(texts[i + 17]),
-        "boat_number": number(texts[i + 18]),
-        "boat_2rate": number(texts[i + 19]),
-        "boat_3rate": number(texts[i + 20])
-    }
-
-    racers.append(racer)
+        racers.append(racer)
 
 racers.sort(key=lambda x: x["boat"])
 
+print("===== 取得結果 =====")
 print("取得選手数:", len(racers))
 
 for racer in racers:
@@ -147,9 +130,10 @@ for racer in racers:
         indent=2
     ))
 
-valid = [
-    r["boat"] for r in racers
-] == list(range(1, 7))
+valid = (
+    [r["boat"] for r in racers]
+    == [1, 2, 3, 4, 5, 6]
+)
 
 result = {
     "date": today,
@@ -171,16 +155,11 @@ with open(
         indent=2
     )
 
-print("データ保存完了")
+print("JSON保存完了")
 
 if not valid:
-    print("抽出確認用データ:")
-
-    for i, text in enumerate(texts):
-        print(i, repr(text))
-
     raise RuntimeError(
-        "6艇分の取得を確認できません"
+        f"取得選手数が不正です: {len(racers)}"
     )
 
 print("6艇分の構造化成功")
