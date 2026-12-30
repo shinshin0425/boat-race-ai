@@ -1,4 +1,4 @@
-name: Boat Race Batch V9.9.1
+name: Boat Race Batch V9.9.4
 
 on:
   workflow_dispatch:
@@ -26,6 +26,12 @@ on:
         default: "12"
         type: string
 
+      force_update:
+        description: "保存済みレースも再取得する"
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: write
 
@@ -47,21 +53,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run batch V9.9.1
+      - name: Run batch V9.9.4
+        id: batch
         env:
           RACE_DATE: ${{ inputs.race_date }}
           STADIUM: ${{ inputs.stadium }}
           START_RACE: ${{ inputs.start_race }}
           END_RACE: ${{ inputs.end_race }}
+          FORCE_UPDATE: ${{ inputs.force_update }}
         run: python batch.py
 
       - name: Save batch result
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: batch-result
-          path: batch_summary.json
+          path: |
+            batch_summary.json
+            validation_report.json
+            archive_summary.json
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Commit race database
+        if: success() && steps.batch.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -71,6 +86,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new race data"
           else
-            git commit -m "Archive batch race data"
+            git commit -m "Archive batch race data V9.9.4"
             git push
           fi
