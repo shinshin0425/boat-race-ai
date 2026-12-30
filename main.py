@@ -72,7 +72,25 @@ for text in parser.text:
     else:
         texts.append(text)
 
+print("取得テキスト数:", len(texts))
+
 racers = []
+
+print("===== 診断開始 =====")
+
+for i in range(1, len(texts) - 20):
+
+    if texts[i] == "3514":
+        print("登録番号:", repr(texts[i]))
+        print("艇番:", repr(texts[i - 1]))
+        print("区切り:", repr(texts[i + 1]))
+        print("級別:", repr(texts[i + 2]))
+        print(
+            "正規表現:",
+            bool(re.fullmatch(r"\d{4}", texts[i]))
+        )
+
+print("===== 診断終了 =====")
 
 for i in range(1, len(texts) - 20):
 
@@ -129,7 +147,9 @@ for racer in racers:
         indent=2
     ))
 
-valid = [r["boat"] for r in racers] == list(range(1, 7))
+valid = [
+    r["boat"] for r in racers
+] == list(range(1, 7))
 
 result = {
     "date": today,
@@ -159,6 +179,8 @@ if not valid:
     for i, text in enumerate(texts):
         print(i, repr(text))
 
-    raise RuntimeError("6艇分の取得を確認できません")
+    raise RuntimeError(
+        "6艇分の取得を確認できません"
+    )
 
 print("6艇分の構造化成功")
