@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
 
-VERSION = "V9.6"
+VERSION = "V9.7"
 
 
 # ==============================
@@ -21,19 +21,32 @@ class RaceParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.text = []
+        self.attributes = []
         self.skip = False
 
     def handle_starttag(self, tag, attrs):
+
         if tag in ("script", "style"):
             self.skip = True
 
+        if attrs:
+
+            self.attributes.append({
+                "tag": tag,
+                "attrs": dict(attrs)
+            })
+
     def handle_endtag(self, tag):
+
         if tag in ("script", "style"):
             self.skip = False
 
     def handle_data(self, data):
+
         if not self.skip:
+
             text = data.strip()
+
             if text:
                 self.text.append(text)
 
@@ -96,11 +109,8 @@ def parse_st(value):
         return None
 
     return {
-
         "value": -st if flag == "F" else st,
-
         "status": flag or "normal",
-
         "raw": value
     }
 
@@ -108,9 +118,7 @@ def parse_st(value):
 def fetch_text(url):
 
     request = Request(
-
         url,
-
         headers={
             "User-Agent": "Mozilla/5.0"
         }
@@ -133,7 +141,7 @@ def fetch_text(url):
     parser.feed(html)
     parser.close()
 
-    return parser.text
+    return parser.text, parser.attributes
 
 
 def save_json(filename, data):
@@ -145,15 +153,10 @@ def save_json(filename, data):
     ) as f:
 
         json.dump(
-
             data,
-
             f,
-
             ensure_ascii=False,
-
             indent=2,
-
             allow_nan=False
         )
 
@@ -179,6 +182,123 @@ def value_after(values, label):
         return None
 
     return values[index + 1]
+
+
+# ==============================
+# V9.7 HTML属性解析
+# ==============================
+
+def extract_weather_codes(attributes):
+
+    wind_codes = set()
+
+    direction_codes = set()
+
+    weather_codes = set()
+
+    for item in attributes:
+
+        classes = (
+            item["attrs"].get("class") or ""
+        ).split()
+
+        if "weather1_bodyUnitImage" not in classes:
+            continue
+
+        for value in classes:
+
+            wind = re.fullmatch(
+                r"is-wind(\d+)",
+                value
+            )
+
+            direction = re.fullmatch(
+                r"is-direction(\d+)",
+                value
+            )
+
+            weather = re.fullmatch(
+                r"is-weather(\d+)",
+                value
+            )
+
+            if wind:
+                wind_codes.add(
+                    int(wind.group(1))
+                )
+
+            if direction:
+                direction_codes.add(
+                    int(direction.group(1))
+                )
+
+            if weather:
+                weather_codes.add(
+                    int(weather.group(1))
+                )
+
+    return {
+
+        "wind_direction_code": (
+            next(iter(wind_codes))
+            if len(wind_codes) == 1
+            else None
+        ),
+
+        "water_direction_code": (
+            next(iter(direction_codes))
+            if len(direction_codes) == 1
+            else None
+        ),
+
+        "weather_code": (
+            next(iter(weather_codes))
+            if len(weather_codes) == 1
+            else None
+        )
+    }
+
+
+def html_diagnostics(attributes):
+
+    keywords = [
+
+        "wind",
+        "weather",
+        "direction",
+        "propeller",
+        "parts",
+        "風向",
+        "部品",
+        "プロペラ"
+    ]
+
+    matched = []
+
+    for item in attributes:
+
+        values = " ".join(
+            str(v)
+            for v in item["attrs"].values()
+        ).lower()
+
+        if any(
+            word in values
+            for word in keywords
+        ):
+
+            matched.append(item)
+
+    return {
+
+        "status": "success",
+
+        "attribute_count": len(attributes),
+
+        "matched_count": len(matched),
+
+        "attributes": matched
+    }
 
 
 # ==============================
@@ -263,7 +383,7 @@ url = f"{base_url}/racelist{query}"
 
 print("出走表URL:", url)
 
-texts = fetch_text(url)
+texts, race_attributes = fetch_text(url)
 
 print("取得テキスト数:", len(texts))
 
@@ -641,7 +761,9 @@ if not valid:
         if re.fullmatch(r"[0-9]{4}/?", clean(text)):
 
             for j in range(
+
                 max(0, i - 2),
+
                 min(len(texts), i + 21)
             ):
 
@@ -653,7 +775,7 @@ if not valid:
 
 
 # ==============================
-# V9.6 直前情報取得
+# 直前情報取得
 # ==============================
 
 print("\n===== 直前情報取得開始 =====")
@@ -664,7 +786,9 @@ print("直前情報URL:", before_url)
 
 try:
 
-    before_texts = fetch_text(before_url)
+    before_texts, before_attributes = fetch_text(
+        before_url
+    )
 
 except Exception as e:
 
@@ -689,6 +813,61 @@ print("直前情報テキスト数:", len(before_texts))
 data = [clean(t) for t in before_texts]
 
 
+# ==============================
+# V9.7 HTML属性診断
+# ==============================
+
+print("===== HTML属性診断開始 =====")
+
+diagnostics = html_diagnostics(
+    before_attributes
+)
+
+weather_codes = extract_weather_codes(
+    before_attributes
+)
+
+result["html_diagnostics"] = diagnostics
+
+print(
+    "HTML属性総数:",
+    diagnostics["attribute_count"]
+)
+
+print(
+    "該当属性数:",
+    diagnostics["matched_count"]
+)
+
+print(
+    "風向コード:",
+    weather_codes["wind_direction_code"]
+)
+
+print(
+    "水面方向コード:",
+    weather_codes["water_direction_code"]
+)
+
+print(
+    "天候コード:",
+    weather_codes["weather_code"]
+)
+
+for item in diagnostics["attributes"]:
+
+    print(json.dumps(
+        item,
+        ensure_ascii=False
+    ))
+
+print("===== HTML属性診断終了 =====")
+
+
+# ==============================
+# 診断データ保存
+# ==============================
+
 save_json(
 
     "beforeinfo_debug.json",
@@ -709,7 +888,11 @@ save_json(
 
         "text_count": len(before_texts),
 
-        "raw_text": before_texts
+        "raw_text": before_texts,
+
+        "weather_codes": weather_codes,
+
+        "html_diagnostics": diagnostics
     }
 )
 
@@ -750,6 +933,8 @@ for racer in racers:
         "propeller_changed": None,
 
         "parts_exchange": None,
+
+        "maintenance_raw": None,
 
         "previous_race": None,
 
@@ -837,6 +1022,7 @@ positions = sorted(
     key=lambda item: item[1]
 )
 
+
 for index, (boat, start) in enumerate(positions):
 
     if index + 1 < len(positions):
@@ -880,7 +1066,7 @@ for index, (boat, start) in enumerate(positions):
             info["tilt"] = tilt
 
 
-    # 前走情報のラベル検索
+    # 前走情報
 
     previous_race = value_after(block, "R")
 
@@ -893,16 +1079,23 @@ for index, (boat, start) in enumerate(positions):
 
     if previous_race is not None:
 
-        if re.fullmatch(r"(?:[1-9]|1[0-2])", previous_race):
+        if re.fullmatch(
+            r"(?:[1-9]|1[0-2])",
+            previous_race
+        ):
 
-            info["previous_race"] = int(previous_race)
+            info["previous_race"] = int(
+                previous_race
+            )
 
 
     if previous_course is not None:
 
         if re.fullmatch(r"[1-6]", previous_course):
 
-            info["previous_course"] = int(previous_course)
+            info["previous_course"] = int(
+                previous_course
+            )
 
 
     if previous_st is not None:
@@ -922,7 +1115,6 @@ for index, (boat, start) in enumerate(positions):
 
 
     # 調整重量
-    # 診断ログで確認された並びに対応
 
     course_index = find_index(block, "進入")
 
@@ -932,7 +1124,9 @@ for index, (boat, start) in enumerate(positions):
 
         if st_index == course_index + 3:
 
-            candidate = number(block[course_index + 2])
+            candidate = number(
+                block[course_index + 2]
+            )
 
             if candidate is not None and 0 <= candidate <= 20:
 
@@ -940,13 +1134,15 @@ for index, (boat, start) in enumerate(positions):
 
 
     # プロペラ変更・部品交換
-    # 明示された情報のみ保存
+    # 未確認情報はNoneとして保存
 
     previous_index = find_index(block, "R")
 
     if previous_index is not None and previous_index >= 5:
 
         maintenance = block[5:previous_index]
+
+        info["maintenance_raw"] = maintenance
 
         if "新" in maintenance:
 
@@ -991,6 +1187,7 @@ print("===== スタート展示取得 =====")
 start_index = find_index(data, "スタート展示")
 
 weather_index = None
+
 
 if start_index is not None:
 
@@ -1123,7 +1320,9 @@ if weather_index is not None:
     if weather_end is None:
 
         weather_end = min(
+
             len(data),
+
             weather_index + 20
         )
 
@@ -1158,7 +1357,9 @@ if weather_index is not None:
 
         if raw is not None:
 
-            weather[field] = unit_number(raw, unit)
+            weather[field] = unit_number(
+                raw, unit
+            )
 
 
     for value in weather_block:
@@ -1173,6 +1374,11 @@ if weather_index is not None:
             weather["weather"] = value
 
             break
+
+
+# V9.7 HTML属性統合
+
+weather.update(weather_codes)
 
 
 print(json.dumps(
@@ -1204,6 +1410,7 @@ required_fields = [
 
 
 optional_missing = []
+
 
 for racer in racers:
 
@@ -1283,6 +1490,43 @@ for field, value in weather.items():
         })
 
 
+# V9.7 気象数値チェック
+
+weather_ranges = {
+
+    "air_temperature": (-30, 60),
+
+    "water_temperature": (-5, 50),
+
+    "wind_speed": (0, 50),
+
+    "wave_height": (0, 300),
+
+    "observation_race": (1, 12)
+}
+
+
+for field, limits in weather_ranges.items():
+
+    value = weather.get(field)
+
+    if value is None:
+        continue
+
+    if not limits[0] <= value <= limits[1]:
+
+        before_errors.append({
+
+            "boat": None,
+
+            "field": f"weather.{field}",
+
+            "value": value,
+
+            "reason": "気象数値範囲外"
+        })
+
+
 before_valid = (
 
     len(row_positions) == 6
@@ -1313,6 +1557,33 @@ before_validation = {
 
     "errors": before_errors
 }
+
+
+# ==============================
+# HTML属性取得品質チェック
+# ==============================
+
+html_missing = [
+
+    field
+
+    for field, value in weather_codes.items()
+
+    if value is None
+]
+
+
+html_validation = {
+
+    "status": "PASS" if not html_missing else "INCOMPLETE",
+
+    "missing_fields": html_missing,
+
+    "weather_codes": weather_codes
+}
+
+
+result["html_diagnostics"]["validation"] = html_validation
 
 
 # ==============================
@@ -1354,6 +1625,7 @@ save_json("prediction.json", result)
 
 print("===== 直前情報取得結果 =====")
 
+
 for racer in racers:
 
     print(
@@ -1379,6 +1651,8 @@ for racer in racers:
 
 print("===== 最終処理結果 =====")
 
+print("バージョン:", VERSION)
+
 print("取得選手数:", len(racers))
 
 print("取得艇番:", boats)
@@ -1400,6 +1674,16 @@ print("直前情報異常データ:", before_errors)
 print("任意項目未取得:", optional_missing)
 
 print("直前情報検証:", before_validation["status"])
+
+print("HTML属性検証:", html_validation["status"])
+
+print("HTML属性欠損:", html_missing)
+
+print("風向コード:", weather["wind_direction_code"])
+
+print("水面方向コード:", weather["water_direction_code"])
+
+print("天候コード:", weather["weather_code"])
 
 print("総合判定:", result["status"])
 
@@ -1423,91 +1707,3 @@ else:
         print(index, repr(value))
 
     print(f"===== {VERSION} 不完全終了 =====")
-# ==============================
-# V9.7 HTML属性追加診断
-# ==============================
-
-class AttributeParser(HTMLParser):
-
-    def __init__(self):
-        super().__init__()
-        self.attributes = []
-
-    def handle_starttag(self, tag, attrs):
-
-        if attrs:
-
-            self.attributes.append({
-                "tag": tag,
-                "attrs": dict(attrs)
-            })
-
-
-print("\n===== V9.7 HTML属性診断開始 =====")
-
-try:
-
-    request = Request(
-        before_url,
-        headers={"User-Agent": "Mozilla/5.0"}
-    )
-
-    with urlopen(request, timeout=30) as response:
-
-        html = response.read().decode(
-            "utf-8",
-            errors="replace"
-        )
-
-    parser = AttributeParser()
-
-    parser.feed(html)
-    parser.close()
-
-    keywords = [
-        "wind",
-        "weather",
-        "direction",
-        "propeller",
-        "parts",
-        "風向",
-        "部品",
-        "プロペラ"
-    ]
-
-    matched_attributes = []
-
-    for item in parser.attributes:
-
-        values = " ".join(
-            str(v)
-            for v in item["attrs"].values()
-        ).lower()
-
-        if any(word in values for word in keywords):
-
-            matched_attributes.append(item)
-
-            print(json.dumps(
-                item,
-                ensure_ascii=False
-            ))
-
-    result["html_diagnostics"] = {
-        "status": "success",
-        "attribute_count": len(parser.attributes),
-        "matched_count": len(matched_attributes),
-        "attributes": matched_attributes
-    }
-
-    save_json("prediction.json", result)
-
-    print("HTML属性総数:", len(parser.attributes))
-    print("該当属性数:", len(matched_attributes))
-    print("HTML属性診断データ保存完了")
-
-except Exception as e:
-
-    print("HTML属性診断失敗:", str(e))
-
-print("===== V9.7 HTML属性診断終了 =====")
