@@ -1,0 +1,198 @@
+{
+  "version": "V9.9.5",
+  "date": "20261230",
+  "stadium": "芦屋",
+  "stadium_code": "21",
+  "race_number": 5,
+  "status": "success",
+  "finish_order": [
+    1,
+    6,
+    4,
+    2,
+    5,
+    3
+  ],
+  "racers": [
+    {
+      "finish": 1,
+      "boat": 1,
+      "racer_id": 5158,
+      "name": "宮脇遼太",
+      "race_time": "1'47\"0",
+      "race_time_seconds": 107.0,
+      "actual_st": 0.1,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".10"
+    },
+    {
+      "finish": 2,
+      "boat": 6,
+      "racer_id": 4789,
+      "name": "古賀智之",
+      "race_time": "1'48\"2",
+      "race_time_seconds": 108.2,
+      "actual_st": 0.47,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".47"
+    },
+    {
+      "finish": 3,
+      "boat": 4,
+      "racer_id": 4551,
+      "name": "三川昂暁",
+      "race_time": "1'49\"8",
+      "race_time_seconds": 109.8,
+      "actual_st": 0.25,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".25"
+    },
+    {
+      "finish": 4,
+      "boat": 2,
+      "racer_id": 5271,
+      "name": "杉山太陽",
+      "race_time": "1'51\"1",
+      "race_time_seconds": 111.1,
+      "actual_st": 0.12,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".12"
+    },
+    {
+      "finish": 5,
+      "boat": 5,
+      "racer_id": 4753,
+      "name": "森照夫",
+      "race_time": null,
+      "race_time_seconds": null,
+      "actual_st": 0.4,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".40"
+    },
+    {
+      "finish": 6,
+      "boat": 3,
+      "racer_id": 5409,
+      "name": "宮本琉正",
+      "race_time": null,
+      "race_time_seconds": null,
+      "actual_st": 0.19,
+      "actual_st_status": "normal",
+      "actual_st_raw": ".19"
+    }
+  ],
+  "winning_technique": "逃げ",
+  "payouts": {
+    "trifecta": [
+      {
+        "combination": [
+          1,
+          6,
+          4
+        ],
+        "payout_yen": 2640,
+        "popularity": 7
+      }
+    ],
+    "trio": [
+      {
+        "combination": [
+          1,
+          4,
+          6
+        ],
+        "payout_yen": 500,
+        "popularity": 2
+      }
+    ],
+    "exacta": [
+      {
+        "combination": [
+          1,
+          6
+        ],
+        "payout_yen": 1140,
+        "popularity": 5
+      }
+    ],
+    "quinella": [
+      {
+        "combination": [
+          1,
+          6
+        ],
+        "payout_yen": 1050,
+        "popularity": 5
+      }
+    ],
+    "wide": [
+      {
+        "combination": [
+          1,
+          6
+        ],
+        "payout_yen": 200,
+        "popularity": 3
+      },
+      {
+        "combination": [
+          1,
+          4
+        ],
+        "payout_yen": 170,
+        "popularity": 1
+      },
+      {
+        "combination": [
+          4,
+          6
+        ],
+        "payout_yen": 300,
+        "popularity": 7
+      }
+    ],
+    "win": [
+      {
+        "combination": [
+          1
+        ],
+        "payout_yen": 120,
+        "popularity": null
+      }
+    ],
+    "place": [
+      {
+        "combination": [
+          1
+        ],
+        "payout_yen": 100,
+        "popularity": null
+      },
+      {
+        "combination": [
+          6
+        ],
+        "payout_yen": 200,
+        "popularity": null
+      }
+    ]
+  },
+  "weather": {
+    "weather": "晴",
+    "air_temperature": 6.0,
+    "water_temperature": 6.7,
+    "wind_speed": 1.0,
+    "wind_direction": null,
+    "wave_height": 1.0,
+    "observation_race": null,
+    "wind_direction_code": 13,
+    "water_direction_code": 1,
+    "weather_code": 1
+  },
+  "validation": {
+    "status": "PASS",
+    "racer_count": 6,
+    "error_count": 0,
+    "errors": []
+  }
+}

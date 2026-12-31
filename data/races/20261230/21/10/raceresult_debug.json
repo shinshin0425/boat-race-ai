@@ -1,11 +1,11 @@
 {
-  "version": "V9.8.2",
+  "version": "V9.9.5",
   "date": "20261230",
   "stadium": "芦屋",
   "stadium_code": "21",
   "race_number": 10,
-  "text_count": 264,
-  "attribute_count": 553,
+  "text_count": 263,
+  "attribute_count": 550,
   "raw_text": [
     "結果｜BOAT RACE オフィシャルウェブサイト",
     "ネット投票会員登録",
@@ -63,7 +63,6 @@
     "リプレイ",
     "レース場",
     "データ",
-    "投票",
     "12月29日",
     "初日",
     "12月30日",
@@ -1320,27 +1319,6 @@
       }
     },
     {
-      "tag": "p",
-      "attrs": {
-        "class": "heading2_voteBtn"
-      }
-    },
-    {
-      "tag": "a",
-      "attrs": {
-        "id": "DpPcKaisaiHeader",
-        "href": "/owpc/VoteConfirm.xhtml?authAfterTrans=stay&voteTagId=DpPcKaisaiHeader",
-        "class": "btn is-type4_1",
-        "onfocus": "this.blur()"
-      }
-    },
-    {
-      "tag": "i",
-      "attrs": {
-        "class": "is-blank1"
-      }
-    },
-    {
       "tag": "div",
       "attrs": {
         "class": "contentsFrame1_inner"
@@ -1381,7 +1359,7 @@
       "tag": "a",
       "attrs": {
         "class": "tab2_inner",
-        "href": "/owpc/pc/race/raceresult?rno=1&jcd=21&hd=20261231"
+        "href": "/owpc/pc/race/raceresult?rno=99&jcd=21&hd=20261231"
       }
     },
     {
@@ -3724,7 +3702,7 @@
       "tag": "script",
       "attrs": {
         "type": "text/javascript",
-        "src": "/P45JU8/I4ttN/rj8ZC/6RFK/u15tXGz6DVGQQtzu/MHNfInI/DDEpbAQw/H0M"
+        "src": "/dNTFqF/ddMf/Pa0G/5Du_/8EgS0t/EEiSLLVGf2GNXNk7am/d2tkKgcmAQ/FF/kMCRUdHQQ"
       }
     }
   ]

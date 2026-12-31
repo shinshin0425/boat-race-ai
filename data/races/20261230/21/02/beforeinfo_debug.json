@@ -1,0 +1,453 @@
+{
+  "version": "V9.9.5",
+  "date": "20261230",
+  "stadium": "芦屋",
+  "stadium_code": "21",
+  "race_number": 2,
+  "status": "fetched",
+  "text_count": 262,
+  "raw_text": [
+    "直前情報｜BOAT RACE オフィシャルウェブサイト",
+    "ネット投票会員登録",
+    "ログイン",
+    "知る楽しむ",
+    "レーサー検索",
+    "English",
+    "中文简体",
+    "中文繁體",
+    "한국어",
+    "メインメニュー",
+    "本日のレース",
+    "本日の払戻金一覧",
+    "レーサー検索",
+    "ライブ",
+    "リプレイ",
+    "メディア情報",
+    "レーススケジュール",
+    "月間スケジュール",
+    "SG・PG1",
+    "G1・G2",
+    "G3",
+    "ヴィーナスシリーズ",
+    "ルーキーシリーズ",
+    "マスターズリーグ",
+    "データファイル",
+    "レース場データ",
+    "SG・PG1・G1記録集",
+    "高配当ベスト10",
+    "優勝レーサー一覧",
+    "ダウンロード・他",
+    "レース場・",
+    "チケットショップ",
+    "ボートレース場",
+    "チケットショップ",
+    "テレボート",
+    "（ネット投票）",
+    "ネット投票会員登録",
+    "各種サービス",
+    "マイページ",
+    "投票結果",
+    "ログイン情報をお忘れの方",
+    "お客様情報の照会・変更",
+    "FAQ・お問い合わせ",
+    "会員限定キャンペーン",
+    "テレボートリンク",
+    "投票",
+    "HOME",
+    "メインメニュー",
+    "本日のレース",
+    "日刊スポーツ杯争奪福岡県内選手権大会",
+    "直前情報",
+    "日刊スポーツ杯争奪福岡県内選手権大会",
+    "ライブ&",
+    "リプレイ",
+    "レース場",
+    "データ",
+    "12月29日",
+    "初日",
+    "12月30日",
+    "２日目",
+    "12月31日",
+    "３日目",
+    "1月1日",
+    "４日目",
+    "1月2日",
+    "５日目",
+    "1月3日",
+    "最終日",
+    "レース",
+    "1R",
+    "2R",
+    "3R",
+    "4R",
+    "5R",
+    "6R",
+    "7R",
+    "8R",
+    "9R",
+    "10R",
+    "11R",
+    "12R",
+    "締切予定時刻",
+    "08:51",
+    "09:17",
+    "09:43",
+    "10:09",
+    "10:38",
+    "11:07",
+    "11:36",
+    "12:09",
+    "12:42",
+    "13:18",
+    "13:50",
+    "14:28",
+    "サンライズＷ戦\n\t\t1800m",
+    "出走表",
+    "オッズ",
+    "直前情報",
+    "コンピューター",
+    "予想",
+    "マイ予想",
+    "結果",
+    "枠",
+    "写真",
+    "ボートレーサー",
+    "体重",
+    "展示",
+    "タイム",
+    "チルト",
+    "プロペラ",
+    "部品交換",
+    "前走成績",
+    "調整重量",
+    "1",
+    "郷原　　章平",
+    "52.0kg",
+    "6.62",
+    "-0.5",
+    "R",
+    "進入",
+    "0.0",
+    "ST",
+    "着順",
+    "2",
+    "井上　　慧人",
+    "53.3kg",
+    "6.63",
+    "0.0",
+    "R",
+    "進入",
+    "0.0",
+    "ST",
+    "着順",
+    "3",
+    "花田　　凱成",
+    "51.5kg",
+    "6.56",
+    "-0.5",
+    "R",
+    "進入",
+    "0.5",
+    "ST",
+    "着順",
+    "4",
+    "永田　　啓二",
+    "52.6kg",
+    "6.73",
+    "0.0",
+    "R",
+    "進入",
+    "0.0",
+    "ST",
+    "着順",
+    "5",
+    "森口　　和紀",
+    "52.1kg",
+    "6.65",
+    "-0.5",
+    "R",
+    "進入",
+    "0.0",
+    "ST",
+    "着順",
+    "6",
+    "出畑　　孝成",
+    "52.9kg",
+    "6.66",
+    "0.0",
+    "R",
+    "進入",
+    "0.0",
+    "ST",
+    "着順",
+    "部品交換凡例",
+    "ピストン",
+    "ピストン",
+    "リング",
+    "ピストンリング",
+    "電気",
+    "電気一式",
+    "キャブ",
+    "キャブレター",
+    "シリンダ",
+    "シリンダ",
+    "シャフト",
+    "クランクシャフト",
+    "ギヤ",
+    "ギヤケース",
+    "キャリボ",
+    "キャリアボデー",
+    "プロペラの変更時はプロペラ項目に新と表示されます。",
+    "ボートレースガイドはこちら",
+    "スタート展示",
+    "コース",
+    "並び",
+    "ST",
+    "1",
+    ".17",
+    "3",
+    ".16",
+    "2",
+    ".14",
+    "4",
+    ".04",
+    "5",
+    ".09",
+    "6",
+    ".01",
+    "水面気象情報　1R時点",
+    "気温",
+    "2.3℃",
+    "晴",
+    "風速",
+    "1m",
+    "水温",
+    "6.8℃",
+    "波高",
+    "1cm",
+    "スタンド",
+    "スマートフォン版へ",
+    "PAGE TOP",
+    "■ボートレースを知る楽しむ",
+    "■レーススケジュール",
+    "本日のレース",
+    "本日の払戻金一覧",
+    "月間スケジュール",
+    "SG・PG1スケジュール",
+    "G1・G2スケジュール",
+    "G3スケジュール",
+    "ヴィーナスシリーズ",
+    "ルーキーシリーズ",
+    "マスターズリーグ",
+    "メディア情報",
+    "■データファイル",
+    "ボートレーサー検索",
+    "ボートレース場データ",
+    "SG・PG1・G1記録集",
+    "高配当ベスト10",
+    "優勝レーサー一覧",
+    "ダウンロード・他",
+    "■レース場・チケットショップ",
+    "ボートレース場",
+    "チケットショップ",
+    "■テレボート",
+    "ネット投票会員登録",
+    "各種サービス",
+    "マイページ",
+    "投票結果",
+    "ログイン情報をお忘れの方",
+    "お客様情報の照会・変更",
+    "FAQ・お問い合わせ",
+    "テレボート会員限定キャンペーン",
+    "テレボートリンク",
+    "本サイトについて",
+    "サイトポリシー",
+    "プライバシーポリシー",
+    "サイトマップ",
+    "ご意見・ご要望",
+    "ボートレース関係団体",
+    "メールマガジン購読",
+    "テレボートリンク",
+    "COPYRIGHT © BOAT RACE OFFICIAL WEB ALL\n\t\t\tRIGHTS RESERVED."
+  ],
+  "weather_codes": {
+    "wind_direction_code": 1,
+    "water_direction_code": 1,
+    "weather_code": 1
+  },
+  "html_diagnostics": {
+    "status": "success",
+    "attribute_count": 525,
+    "matched_count": 28,
+    "attributes": [
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_title"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_body"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-direction"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-direction1"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-weather"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-weather1"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-wind"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-windDirection"
+        }
+      },
+      {
+        "tag": "p",
+        "attrs": {
+          "class": "weather1_bodyUnitImage is-wind1"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-waterTemperature"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnit is-wave"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_bodyUnitLabel"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelTitle"
+        }
+      },
+      {
+        "tag": "span",
+        "attrs": {
+          "class": "weather1_bodyUnitLabelData"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_corner"
+        }
+      },
+      {
+        "tag": "div",
+        "attrs": {
+          "class": "weather1_stand"
+        }
+      }
+    ]
+  }
+}

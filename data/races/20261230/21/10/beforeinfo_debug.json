@@ -1,11 +1,11 @@
 {
-  "version": "V9.8.2",
+  "version": "V9.9.5",
   "date": "20261230",
   "stadium": "芦屋",
   "stadium_code": "21",
   "race_number": 10,
   "status": "fetched",
-  "text_count": 283,
+  "text_count": 282,
   "raw_text": [
     "直前情報｜BOAT RACE オフィシャルウェブサイト",
     "ネット投票会員登録",
@@ -63,7 +63,6 @@
     "リプレイ",
     "レース場",
     "データ",
-    "投票",
     "12月29日",
     "初日",
     "12月30日",
@@ -298,7 +297,7 @@
   },
   "html_diagnostics": {
     "status": "success",
-    "attribute_count": 533,
+    "attribute_count": 530,
     "matched_count": 28,
     "attributes": [
       {

@@ -4,9 +4,9 @@
   "date": "20261230",
   "stadium_code": "21",
   "race_number": 12,
-  "archived_at": "2026-12-31T00:41:34.156943+09:00",
+  "archived_at": "2026-12-31T11:40:51.809088+09:00",
   "quality": "PASS",
-  "fingerprint": "9a01e57e0959be2ca22398787f1a164f56e1f8d0637e921f4290affc9c986f51",
+  "fingerprint": "361d6975c23eb54bf05524153d59cb10b160ca1d1d311fc33b60beec832247d9",
   "files": [
     "beforeinfo_debug.json",
     "prediction.json",

@@ -1,0 +1,17 @@
+{
+  "archive_version": "V9.9",
+  "race_id": "20261230_21_02",
+  "date": "20261230",
+  "stadium_code": "21",
+  "race_number": 2,
+  "archived_at": "2026-12-31T11:35:23.292171+09:00",
+  "quality": "PASS",
+  "fingerprint": "d8fab3e5ad0fdad179e5eb8a7313999030ee098dd7d98a7b363b39961eb4bf78",
+  "files": [
+    "beforeinfo_debug.json",
+    "prediction.json",
+    "raceresult_debug.json",
+    "result.json"
+  ],
+  "errors": []
+}

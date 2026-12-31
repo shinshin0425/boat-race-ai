@@ -1,5 +1,5 @@
 {
-  "version": "V9.8.2",
+  "version": "V9.9.5",
   "date": "20261230",
   "stadium": "芦屋",
   "stadium_code": "21",
@@ -18,6 +18,7 @@
       6
     ],
     "missing_count": 0,
+    "reported_missing_fields": [],
     "error_count": 0,
     "missing_fields": [],
     "errors": []
@@ -276,7 +277,7 @@
   ],
   "html_diagnostics": {
     "status": "success",
-    "attribute_count": 534,
+    "attribute_count": 531,
     "matched_count": 28,
     "attributes": [
       {
@@ -461,7 +462,7 @@
   "beforeinfo": {
     "status": "success",
     "structured": true,
-    "text_count": 284,
+    "text_count": 283,
     "weather": {
       "weather": "晴",
       "air_temperature": 9.2,
@@ -621,7 +622,6 @@
       "リプレイ",
       "レース場",
       "データ",
-      "投票",
       "12月29日",
       "初日",
       "12月30日",
