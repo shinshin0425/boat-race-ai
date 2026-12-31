@@ -1,0 +1,22 @@
+{
+  "archive_version": "V9.9",
+  "race_id": "20261230_21_09",
+  "date": "20261230",
+  "stadium_code": "21",
+  "race_number": 9,
+  "archived_at": "2026-12-31T12:10:09.310534+09:00",
+  "quality": "INCOMPLETE",
+  "fingerprint": "18b3909803fa2b9c257eaad5b812925cf499fc53d5ea12e06d655c6a3584fea0",
+  "files": [
+    "beforeinfo_debug.json",
+    "prediction.json",
+    "raceresult_debug.json",
+    "result.json"
+  ],
+  "errors": [
+    "確定結果品質チェック未通過",
+    "確定結果選手数異常",
+    "選手登録番号不一致",
+    "確定着順異常"
+  ]
+}
