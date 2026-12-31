@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
-VERSION = "V9.8.2"
+VERSION = "V9.9.1"
 
 
 # ==============================
@@ -142,8 +142,10 @@ def fetch_text(url):
 
 def save_json(filename, data):
 
+    temporary = filename + ".tmp"
+
     with open(
-        filename,
+        temporary,
         "w",
         encoding="utf-8"
     ) as f:
@@ -155,6 +157,8 @@ def save_json(filename, data):
             indent=2,
             allow_nan=False
         )
+
+    os.replace(temporary, filename)
 
 
 def find_index(values, label, start=0):
@@ -357,7 +361,14 @@ url = f"{base_url}/racelist{query}"
 
 print("出走表URL:", url)
 
-texts, race_attributes = fetch_text(url)
+try:
+    texts, race_attributes = fetch_text(url)
+except Exception as e:
+    save_json("prediction.json", {
+        **metadata, "status": "error", "error": str(e),
+        "validation": {"status": "FAIL"}, "racers": []
+    })
+    raise
 
 print("取得テキスト数:", len(texts))
 
@@ -1220,10 +1231,10 @@ if not before_valid:
 
 
 # ==============================
-# V9.8.2 レース結果取得
+# V9.9.1 レース結果取得
 # ==============================
 
-print("\n===== V9.8.2 結果取得開始 =====")
+print("\n===== V9.9.1 結果取得開始 =====")
 
 result_url = f"{base_url}/raceresult{query}"
 
@@ -1803,6 +1814,7 @@ except Exception as e:
     race_result["status"] = "error"
 
     race_result["error"] = str(e)
+    race_result["validation"] = {"status": "ERROR"}
 
     save_json(
         "result.json",
@@ -1810,8 +1822,6 @@ except Exception as e:
     )
 
     print("結果取得エラー:", str(e))
-
-    raise
 
 
 # ==============================
