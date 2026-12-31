@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 
-VERSION = "V9.9.1"
+VERSION = "V9.9.5"
 
 
 # ==============================
@@ -373,6 +373,7 @@ except Exception as e:
 print("取得テキスト数:", len(texts))
 
 racers = []
+average_st_raw = {}
 
 print("===== 選手取得開始 =====")
 
@@ -409,6 +410,7 @@ for i in range(2, len(texts) - 18):
     if not 1 <= boat <= 6:
         continue
 
+    average_st_raw[boat] = clean(texts[i + 6])
     racer = {
         "boat": boat,
         "racer_id": int(match.group(1)),
@@ -445,6 +447,7 @@ racers.sort(key=lambda x: x["boat"])
 # ==============================
 
 missing_fields = []
+reported_missing_fields = []
 validation_errors = []
 
 boats = [r["boat"] for r in racers]
@@ -511,6 +514,10 @@ for racer in racers:
     for key, value in racer.items():
 
         if value is None or value == "":
+
+            if key == "average_st" and average_st_raw.get(boat) == "-":
+                reported_missing_fields.append({"boat": boat, "field": key, "raw": "-"})
+                continue
 
             missing_fields.append({
                 "boat": boat,
@@ -582,6 +589,7 @@ validation = {
     "racer_count": len(racers),
     "boats": boats,
     "missing_count": len(missing_fields),
+    "reported_missing_fields": reported_missing_fields,
     "error_count": len(validation_errors),
     "missing_fields": missing_fields,
     "errors": validation_errors
@@ -1231,10 +1239,10 @@ if not before_valid:
 
 
 # ==============================
-# V9.9.1 レース結果取得
+# V9.9.5 レース結果取得
 # ==============================
 
-print("\n===== V9.9.1 結果取得開始 =====")
+print("\n===== V9.9.5 結果取得開始 =====")
 
 result_url = f"{base_url}/raceresult{query}"
 
